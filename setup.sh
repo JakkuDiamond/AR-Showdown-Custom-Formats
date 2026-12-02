@@ -3,7 +3,7 @@
 # The patch is built into this file, so nothing else needs to be copied. Requires: git, Node.js >= 22.18, npm.
 set -euo pipefail
 COMMIT=d601443456c795f77c6e4f2b5b459167f2b10a3c   # Showdown version this was tested against
-PATCH_VERSION=af4d4ce6
+PATCH_VERSION=72c8c365
 
 echo "[1/5] setup.sh patch version $PATCH_VERSION"
 PATCH_FILE="$(mktemp)"
@@ -578,7 +578,7 @@ diff --git a/data/rulesets.ts b/data/rulesets.ts
 index 5103c04..76f3d0c 100644
 --- a/data/rulesets.ts
 +++ b/data/rulesets.ts
-@@ -775,6 +775,1693 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -775,6 +775,1708 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timer Add Per Turn = 5', 'Timer Max Per Turn = 15', 'Timer Max First Turn = 40',
  		],
  	},
@@ -1185,6 +1185,21 @@ index 5103c04..76f3d0c 100644
 +				for (const pokemon of side.pokemon) {
 +					if (pokemon.baseSpecies.id === 'greninjabond' && pokemon.getItem().id === 'greninjite') {
 +						pokemon.canMegaEvo = 'Greninja-Mega';
++					}
++				}
++			}
++		},
++		onBasePower(basePower, attacker, defender, move) {
++			if (move.spreadHit && defender && defender.volatiles['commanded']) {
++				const hasCommandingAlly = defender.side.active.some(
++					a => a && a !== defender && !a.fainted && a.volatiles['commanding']
++				);
++				if (hasCommandingAlly) {
++					const otherRealTargets = move.target === 'allAdjacent'
++						? attacker.side.active.some(a => a && a !== attacker && !a.fainted && !a.volatiles['commanding'])
++						: false;
++					if (!otherRealTargets) {
++						move.spreadHit = false;
 +					}
 +				}
 +			}
@@ -2272,7 +2287,7 @@ index 5103c04..76f3d0c 100644
  	vgctimer: {
  		effectType: 'Rule',
  		name: 'VGC Timer',
-@@ -785,6 +2472,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -785,6 +2487,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timeout Auto Choose', 'DC Timer Bank',
  		],
  	},
@@ -2626,9 +2641,9 @@ index ce18056..da15c37 100644
 +		[
 +			'regmd',
 +			'Regulation Set M-D (v1.3.0)',
-+			"Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027): adds 24 new Pokémon (Heatran, Latias, Latios, Regirock/Regice/Registeel/Regigigas/Regieleki/Regidrago, Cobalion/Terrakion/Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Porygon-Z, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new held items (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Mega Stones), and Version 1.3.0 balance updates (Rock Slide 95% acc / 20% flinch, 100% Screech/Metal Sound/Steel Wing/Frost Breath, Flash Fire persisting through Mega, Stalwart ignoring Substitute, Toxic Boost buffed to 2x, Dondozo losing Yawn & Fissure, moves targeting Commander Tatsugiri redirecting into Dondozo, Terrakion gaining Head Smash, Porygon-Z gaining Volt Switch & Self-Destruct, and new learnsets).",
++			"Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027): adds 24 new Pokémon (Heatran, Latias, Latios, Regirock/Regice/Registeel/Regigigas/Regieleki/Regidrago, Cobalion/Terrakion/Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Porygon-Z, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new held items (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Mega Stones), and Version 1.3.0 balance updates (Rock Slide 95% acc / 20% flinch, 100% Screech/Metal Sound/Steel Wing/Frost Breath, Flash Fire persisting through Mega, Stalwart ignoring Substitute, Toxic Boost buffed to 2x, Dondozo losing Yawn & Fissure, moves targeting Commander Tatsugiri redirecting into Dondozo (and spread moves dealing 1x single-target damage to Dondozo), Terrakion gaining Head Smash, Porygon-Z gaining Volt Switch & Self-Destruct, and new learnsets).",
 +			'Regulation Set M-D (v1.3.0)',
-+			"Thể thức chính thức Pokémon Champions Regulation Set M-D (02/12/2026 – 03/03/2027): bổ sung 24 Pokémon mới (Heatran, Latias, Latios, bộ Regi, bộ Kiếm Thánh, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Porygon-Z, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega mới (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 Item mới (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Đá Mega), cùng toàn bộ cập nhật cân bằng v1.3.0 (Rock Slide 95% chính xác / 20% choáng, Screech/Metal Sound/Steel Wing/Frost Breath 100%, Flash Fire giữ nguyên sau Mega, Stalwart xuyên Substitute, Toxic Boost tăng lên 2x, Dondozo mất Yawn & Fissure, chiêu nhắm vào Tatsugiri khi Commander sẽ chuyển hướng sang Dondozo, Terrakion học được Head Smash, Porygon-Z học được Volt Switch & Self-Destruct, và bộ chiêu mới).",
++			"Thể thức chính thức Pokémon Champions Regulation Set M-D (02/12/2026 – 03/03/2027): bổ sung 24 Pokémon mới (Heatran, Latias, Latios, bộ Regi, bộ Kiếm Thánh, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Porygon-Z, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega mới (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 Item mới (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Đá Mega), cùng toàn bộ cập nhật cân bằng v1.3.0 (Rock Slide 95% chính xác / 20% choáng, Screech/Metal Sound/Steel Wing/Frost Breath 100%, Flash Fire giữ nguyên sau Mega, Stalwart xuyên Substitute, Toxic Boost tăng lên 2x, Dondozo mất Yawn & Fissure, chiêu nhắm vào Tatsugiri khi Commander sẽ chuyển hướng sang Dondozo (và chiêu đánh lan gây đủ 1x sát thương đơn mục tiêu lên Dondozo), Terrakion học được Head Smash, Porygon-Z học được Volt Switch & Self-Destruct, và bộ chiêu mới).",
 +		],
 +		[
 +			'archessengine',
@@ -4323,8 +4338,8 @@ new file mode 100644
 +	},
 +	commander: {
 +		inherit: true,
-+		desc: "If this Pokemon is a Tatsugiri and a Dondozo is an active ally, this Pokemon goes into the Dondozo's mouth. The Dondozo has its Attack, Defense, Special Attack, Special Defense, and Speed raised by 2 stages. During the effect, the Dondozo cannot be switched out, this Pokemon cannot select an action, and single-target moves aimed at this Pokemon redirect into the Dondozo (Champions v1.3.0).",
-+		shortDesc: "Enters ally Dondozo's mouth (+2 all stats); moves targeting Tatsugiri redirect to Dondozo.",
++		desc: "If this Pokemon is a Tatsugiri and a Dondozo is an active ally, this Pokemon goes into the Dondozo's mouth. The Dondozo has its Attack, Defense, Special Attack, Special Defense, and Speed raised by 2 stages. During the effect, the Dondozo cannot be switched out, this Pokemon cannot select an action, single-target moves aimed at this Pokemon redirect into the Dondozo, and opposing spread moves deal full single-target damage to the Dondozo (Champions v1.3.0).",
++		shortDesc: "Enters ally Dondozo's mouth (+2 all stats); moves redirect and spread moves deal 1x damage to Dondozo.",
 +	},
 +};
 VGC_PATCH_EOF
