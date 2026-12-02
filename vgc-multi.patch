@@ -568,7 +568,7 @@ diff --git a/data/rulesets.ts b/data/rulesets.ts
 index 5103c04..76f3d0c 100644
 --- a/data/rulesets.ts
 +++ b/data/rulesets.ts
-@@ -775,6 +775,1644 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -775,6 +775,1671 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timer Add Per Turn = 5', 'Timer Max Per Turn = 15', 'Timer Max First Turn = 40',
  		],
  	},
@@ -1163,6 +1163,16 @@ index 5103c04..76f3d0c 100644
 +		onBegin() {
 +			this.add('rule', 'Regulation Set M-D (v1.3.0): 24 new Pokemon, 4 Megas (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new items, and Dec 2 balance updates active.');
 +		},
++		onRedirectTarget(target, source, source2, move) {
++			if (target && target.volatiles['commanding']) {
++				const dondozo = target.side.active.find(
++					ally => ally && ally !== target && !ally.fainted && ally.volatiles['commanded']
++				);
++				if (dondozo && this.validTarget(dondozo, source, move.target)) {
++					return dondozo;
++				}
++			}
++		},
 +		onAfterMega(pokemon) {
 +			if (pokemon.species.id === 'heatranmega') {
 +				const hadFlashFire = !!(pokemon.m as any).hadFlashFire || !!pokemon.volatiles['flashfire'];
@@ -1220,6 +1230,7 @@ index 5103c04..76f3d0c 100644
 +				tailwind: ['emolga'],
 +				wonderroom: ['umbreon'],
 +				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
++				headsmash: ['terrakion'],
 +			};
 +			const gen9Dex = this.dex.forGen(9);
 +			const gen8Dex = this.dex.forGen(8);
@@ -1236,12 +1247,27 @@ index 5103c04..76f3d0c 100644
 +			for (const moveName of set.moves || []) {
 +				const move = this.dex.moves.get(moveName);
 +				if (!move.exists) continue;
++				if (baseId === 'dondozo' && (move.id === 'yawn' || move.id === 'fissure')) continue;
 +				if ((v130Moves[move.id] && v130Moves[move.id].includes(baseId)) ||
 +					((regMdMons.has(baseId) || regMdMons.has(species.id)) && canLearnInMainline(move.id))) {
 +					if (!this.ruleTable.has('-move:' + move.id)) {
 +						this.ruleTable.set('+move:' + move.id, '');
 +					}
 +				}
++			}
++		},
++		onValidateSet(set) {
++			const species = this.dex.species.get(set.species);
++			const baseId = this.toID(species.baseSpecies || species.name);
++			if (baseId === 'dondozo') {
++				const problems: string[] = [];
++				for (const moveName of set.moves || []) {
++					const move = this.dex.moves.get(moveName);
++					if (move.id === 'yawn' || move.id === 'fissure') {
++						problems.push(`${species.name} cannot use ${move.name} in Pokémon Champions Regulation M-D.`);
++					}
++				}
++				if (problems.length) return problems;
 +			}
 +		},
 +		checkCanLearn(move, species, setSources, set) {
@@ -1253,6 +1279,7 @@ index 5103c04..76f3d0c 100644
 +				tailwind: ['emolga'],
 +				wonderroom: ['umbreon'],
 +				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
++				headsmash: ['terrakion'],
 +			};
 +			if (v130Moves[move.id]?.includes(baseId)) return null;
 +			const problem = this.checkCanLearn(move, species, setSources, set);
@@ -2213,7 +2240,7 @@ index 5103c04..76f3d0c 100644
  	vgctimer: {
  		effectType: 'Rule',
  		name: 'VGC Timer',
-@@ -785,6 +2423,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -785,6 +2450,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timeout Auto Choose', 'DC Timer Bank',
  		],
  	},
@@ -2567,9 +2594,9 @@ index ce18056..da15c37 100644
 +		[
 +			'regmd',
 +			'Regulation Set M-D (v1.3.0)',
-+			"Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027): adds 24 new Pokémon (Heatran, Latias, Latios, Regirock/Regice/Registeel/Regigigas/Regieleki/Regidrago, Cobalion/Terrakion/Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new held items (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Mega Stones), and Version 1.3.0 balance updates (Rock Slide 95% acc / 20% flinch, 100% Screech/Metal Sound/Steel Wing/Frost Breath, Flash Fire persisting through Mega, Stalwart ignoring Substitute, and new learnsets).",
++			"Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027): adds 24 new Pokémon (Heatran, Latias, Latios, Regirock/Regice/Registeel/Regigigas/Regieleki/Regidrago, Cobalion/Terrakion/Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new held items (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Mega Stones), and Version 1.3.0 balance updates (Rock Slide 95% acc / 20% flinch, 100% Screech/Metal Sound/Steel Wing/Frost Breath, Flash Fire persisting through Mega, Stalwart ignoring Substitute, Toxic Boost buffed to 2x, Dondozo losing Yawn & Fissure, moves targeting Commander Tatsugiri redirecting into Dondozo, Terrakion gaining Head Smash, and new learnsets).",
 +			'Regulation Set M-D (v1.3.0)',
-+			"Thể thức chính thức Pokémon Champions Regulation Set M-D (02/12/2026 – 03/03/2027): bổ sung 24 Pokémon mới (Heatran, Latias, Latios, bộ Regi, bộ Kiếm Thánh, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega mới (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 Item mới (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Đá Mega), cùng toàn bộ cập nhật cân bằng v1.3.0 (Rock Slide 95% chính xác / 20% choáng, Screech/Metal Sound/Steel Wing/Frost Breath 100%, Flash Fire giữ nguyên sau Mega, Stalwart xuyên Substitute, và bộ chiêu mới).",
++			"Thể thức chính thức Pokémon Champions Regulation Set M-D (02/12/2026 – 03/03/2027): bổ sung 24 Pokémon mới (Heatran, Latias, Latios, bộ Regi, bộ Kiếm Thánh, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega mới (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 Item mới (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Đá Mega), cùng toàn bộ cập nhật cân bằng v1.3.0 (Rock Slide 95% chính xác / 20% choáng, Screech/Metal Sound/Steel Wing/Frost Breath 100%, Flash Fire giữ nguyên sau Mega, Stalwart xuyên Substitute, Toxic Boost tăng lên 2x, Dondozo mất Yawn & Fissure, chiêu nhắm vào Tatsugiri khi Commander sẽ chuyển hướng sang Dondozo, Terrakion học được Head Smash, và bộ chiêu mới).",
 +		],
 +		[
 +			'archessengine',
@@ -4198,7 +4225,7 @@ diff --git a/data/mods/championsmd/abilities.ts b/data/mods/championsmd/abilitie
 new file mode 100644
 --- /dev/null
 +++ b/data/mods/championsmd/abilities.ts
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,56 @@
 +export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTable = {
 +	specialorder: {
 +		name: "Special Order",
@@ -4238,5 +4265,20 @@ new file mode 100644
 +		},
 +		desc: "This Pokemon is immune to Fire-type moves and gains the Fire Boost status (1.5x offensive stat on Fire moves) when hit by one. The Fire Boost status persists even if this Pokemon Mega Evolves.",
 +		shortDesc: "Immune to Fire; Fire moves boosted 1.5x (persists through Mega Evolution).",
++	},
++	toxicboost: {
++		inherit: true,
++		onBasePower(basePower, attacker, defender, move) {
++			if ((attacker.status === 'psn' || attacker.status === 'tox') && move.category === 'Physical') {
++				return this.chainModify(2);
++			}
++		},
++		desc: "While this Pokemon is poisoned or badly poisoned, the power of its physical attacks is doubled (2x in Champions v1.3.0).",
++		shortDesc: "While poisoned, this Pokemon's physical attacks have 2x power.",
++	},
++	commander: {
++		inherit: true,
++		desc: "If this Pokemon is a Tatsugiri and a Dondozo is an active ally, this Pokemon goes into the Dondozo's mouth. The Dondozo has its Attack, Defense, Special Attack, Special Defense, and Speed raised by 2 stages. During the effect, the Dondozo cannot be switched out, this Pokemon cannot select an action, and single-target moves aimed at this Pokemon redirect into the Dondozo (Champions v1.3.0).",
++		shortDesc: "Enters ally Dondozo's mouth (+2 all stats); moves targeting Tatsugiri redirect to Dondozo.",
 +	},
 +};
