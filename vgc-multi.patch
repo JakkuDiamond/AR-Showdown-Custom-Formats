@@ -118,7 +118,7 @@ index 9a65139..79701cb 100644
 +	},
 +	{
 +		name: "[Gen 9 Champions] VGC 2026 Reg M-D",
-+		desc: `Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027, Version 1.3.0): adds 24 newly usable Pokémon (Heatran, Latias, Latios, Regirock, Regice, Registeel, Regigigas, Regieleki, Regidrago, Cobalion, Terrakion, Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran with Water Compaction, Mega Latias, Mega Latios, Mega Tatsugiri with Special Order), 12 new items (Choice Band/Specs, Assault Vest, Weakness Policy, Flame/Toxic/Adrenaline Orb, Mirror Herb + Mega Stones), and all 1.3.0 balance changes with updated move/ability descriptions.`,
++		desc: `Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027, Version 1.3.0): adds 24 newly usable Pokémon (Heatran, Latias, Latios, Regirock, Regice, Registeel, Regigigas, Regieleki, Regidrago, Cobalion, Terrakion, Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Porygon-Z, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran with Water Compaction, Mega Latias, Mega Latios, Mega Tatsugiri with Special Order), 12 new items (Choice Band/Specs, Assault Vest, Weakness Policy, Flame/Toxic/Adrenaline Orb, Mirror Herb + Mega Stones), and all 1.3.0 balance changes with updated move/ability descriptions.`,
 +		mod: 'championsmd',
 +		gameType: 'doubles',
 +		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', 'Reg M-D'],
@@ -568,7 +568,7 @@ diff --git a/data/rulesets.ts b/data/rulesets.ts
 index 5103c04..76f3d0c 100644
 --- a/data/rulesets.ts
 +++ b/data/rulesets.ts
-@@ -775,6 +775,1671 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -775,6 +775,1677 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timer Add Per Turn = 5', 'Timer Max Per Turn = 15', 'Timer Max First Turn = 40',
  		],
  	},
@@ -1152,7 +1152,7 @@ index 5103c04..76f3d0c 100644
 +			'+Heatran', '+Latias', '+Latios',
 +			'+Regirock', '+Regice', '+Registeel', '+Regigigas', '+Regieleki', '+Regidrago',
 +			'+Cobalion', '+Terrakion', '+Virizion',
-+			'+Grumpig', '+Flygon', '+Zangoose', '+Seviper', '+Kecleon', '+Cryogonal',
++			'+Grumpig', '+Flygon', '+Zangoose', '+Seviper', '+Kecleon', '+Porygon-Z', '+Cryogonal',
 +			'+Greninja-Bond', '+Battle Bond',
 +			'+Grafaiai', '+Flamigo', '+Dondozo', '+Tatsugiri', '+Tatsugiri-Droopy', '+Tatsugiri-Stretchy',
 +			'+Water Compaction', '+Special Order',
@@ -1195,13 +1195,13 @@ index 5103c04..76f3d0c 100644
 +				'heatran', 'latias', 'latios',
 +				'regirock', 'regice', 'registeel', 'regigigas', 'regieleki', 'regidrago',
 +				'cobalion', 'terrakion', 'virizion',
-+				'grumpig', 'flygon', 'zangoose', 'seviper', 'kecleon', 'cryogonal',
++				'grumpig', 'flygon', 'zangoose', 'seviper', 'kecleon', 'porygonz', 'cryogonal',
 +				'greninjabond', 'grafaiai', 'flamigo', 'dondozo', 'tatsugiri',
 +			]);
 +			const regMdItems = new Set([
 +				'choiceband', 'choicespecs', 'assaultvest', 'weaknesspolicy',
 +				'flameorb', 'toxicorb', 'adrenalineorb', 'mirrorherb',
-+				'heatranite', 'latiasite', 'latiosite', 'tatsugirite', 'tatsugirinite',
++				'heatranite', 'latiasite', 'latiosite', 'tatsugirite', 'tatsugirinite', 'greninjite',
 +			]);
 +			const item = this.dex.items.get(set.item);
 +			if (item.exists && regMdItems.has(item.id)) {
@@ -1214,7 +1214,9 @@ index 5103c04..76f3d0c 100644
 +					if (abilName) this.ruleTable.set('+ability:' + this.toID(abilName), '');
 +				}
 +				if (item.exists && (item.megaStone || item.forcedForme)) {
-+					const targetForme = this.dex.species.get(item.megaStone || item.forcedForme);
++					const ms = item.megaStone;
++					const targetName = typeof ms === 'string' ? ms : (ms && typeof ms === 'object' ? (ms[species.name] || Object.values(ms)[0]) : item.forcedForme);
++					const targetForme = this.dex.species.get(targetName as string);
 +					if (targetForme.exists) {
 +						this.ruleTable.set('+pokemon:' + targetForme.id, '');
 +						for (const abilName of Object.values(targetForme.abilities)) {
@@ -1231,6 +1233,8 @@ index 5103c04..76f3d0c 100644
 +				wonderroom: ['umbreon'],
 +				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
 +				headsmash: ['terrakion'],
++				voltswitch: ['porygonz'],
++				selfdestruct: ['porygonz'],
 +			};
 +			const gen9Dex = this.dex.forGen(9);
 +			const gen8Dex = this.dex.forGen(8);
@@ -1280,6 +1284,8 @@ index 5103c04..76f3d0c 100644
 +				wonderroom: ['umbreon'],
 +				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
 +				headsmash: ['terrakion'],
++				voltswitch: ['porygonz'],
++				selfdestruct: ['porygonz'],
 +			};
 +			if (v130Moves[move.id]?.includes(baseId)) return null;
 +			const problem = this.checkCanLearn(move, species, setSources, set);
@@ -1288,7 +1294,7 @@ index 5103c04..76f3d0c 100644
 +				'heatran', 'latias', 'latios',
 +				'regirock', 'regice', 'registeel', 'regigigas', 'regieleki', 'regidrago',
 +				'cobalion', 'terrakion', 'virizion',
-+				'grumpig', 'flygon', 'zangoose', 'seviper', 'kecleon', 'cryogonal',
++				'grumpig', 'flygon', 'zangoose', 'seviper', 'kecleon', 'porygonz', 'cryogonal',
 +				'greninjabond', 'grafaiai', 'flamigo', 'dondozo', 'tatsugiri',
 +			]);
 +			if (!regMdMons.has(baseId) && !regMdMons.has(species.id)) return problem;
@@ -2240,7 +2246,7 @@ index 5103c04..76f3d0c 100644
  	vgctimer: {
  		effectType: 'Rule',
  		name: 'VGC Timer',
-@@ -785,6 +2450,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -785,6 +2456,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timeout Auto Choose', 'DC Timer Bank',
  		],
  	},
@@ -2594,9 +2600,9 @@ index ce18056..da15c37 100644
 +		[
 +			'regmd',
 +			'Regulation Set M-D (v1.3.0)',
-+			"Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027): adds 24 new Pokémon (Heatran, Latias, Latios, Regirock/Regice/Registeel/Regigigas/Regieleki/Regidrago, Cobalion/Terrakion/Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new held items (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Mega Stones), and Version 1.3.0 balance updates (Rock Slide 95% acc / 20% flinch, 100% Screech/Metal Sound/Steel Wing/Frost Breath, Flash Fire persisting through Mega, Stalwart ignoring Substitute, Toxic Boost buffed to 2x, Dondozo losing Yawn & Fissure, moves targeting Commander Tatsugiri redirecting into Dondozo, Terrakion gaining Head Smash, and new learnsets).",
++			"Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027): adds 24 new Pokémon (Heatran, Latias, Latios, Regirock/Regice/Registeel/Regigigas/Regieleki/Regidrago, Cobalion/Terrakion/Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Porygon-Z, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new held items (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Mega Stones), and Version 1.3.0 balance updates (Rock Slide 95% acc / 20% flinch, 100% Screech/Metal Sound/Steel Wing/Frost Breath, Flash Fire persisting through Mega, Stalwart ignoring Substitute, Toxic Boost buffed to 2x, Dondozo losing Yawn & Fissure, moves targeting Commander Tatsugiri redirecting into Dondozo, Terrakion gaining Head Smash, Porygon-Z gaining Volt Switch & Self-Destruct, and new learnsets).",
 +			'Regulation Set M-D (v1.3.0)',
-+			"Thể thức chính thức Pokémon Champions Regulation Set M-D (02/12/2026 – 03/03/2027): bổ sung 24 Pokémon mới (Heatran, Latias, Latios, bộ Regi, bộ Kiếm Thánh, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega mới (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 Item mới (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Đá Mega), cùng toàn bộ cập nhật cân bằng v1.3.0 (Rock Slide 95% chính xác / 20% choáng, Screech/Metal Sound/Steel Wing/Frost Breath 100%, Flash Fire giữ nguyên sau Mega, Stalwart xuyên Substitute, Toxic Boost tăng lên 2x, Dondozo mất Yawn & Fissure, chiêu nhắm vào Tatsugiri khi Commander sẽ chuyển hướng sang Dondozo, Terrakion học được Head Smash, và bộ chiêu mới).",
++			"Thể thức chính thức Pokémon Champions Regulation Set M-D (02/12/2026 – 03/03/2027): bổ sung 24 Pokémon mới (Heatran, Latias, Latios, bộ Regi, bộ Kiếm Thánh, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Porygon-Z, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega mới (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 Item mới (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Đá Mega), cùng toàn bộ cập nhật cân bằng v1.3.0 (Rock Slide 95% chính xác / 20% choáng, Screech/Metal Sound/Steel Wing/Frost Breath 100%, Flash Fire giữ nguyên sau Mega, Stalwart xuyên Substitute, Toxic Boost tăng lên 2x, Dondozo mất Yawn & Fissure, chiêu nhắm vào Tatsugiri khi Commander sẽ chuyển hướng sang Dondozo, Terrakion học được Head Smash, Porygon-Z học được Volt Switch & Self-Destruct, và bộ chiêu mới).",
 +		],
 +		[
 +			'archessengine',
@@ -4167,7 +4173,7 @@ diff --git a/data/mods/championsmd/scripts.ts b/data/mods/championsmd/scripts.ts
 new file mode 100644
 --- /dev/null
 +++ b/data/mods/championsmd/scripts.ts
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,34 @@
 +export const Scripts: ModdedBattleScriptsData = {
 +	inherit: 'champions',
 +	init() {
@@ -4178,6 +4184,28 @@ new file mode 100644
 +				this.modData('Pokedex', id).abilities = { 0: 'Special Order' };
 +			}
 +		}
++		const greninjite = this.data.Items['greninjite'];
++		if (greninjite) {
++			const modItem = this.modData('Items', 'greninjite');
++			if (modItem.megaStone && typeof modItem.megaStone === 'object') {
++				modItem.megaStone = {
++					...modItem.megaStone,
++					'Greninja-Bond': modItem.megaStone['Greninja'] || 'Greninja-Mega',
++				};
++			}
++			if (Array.isArray(modItem.itemUser) && !modItem.itemUser.includes('Greninja-Bond')) {
++				modItem.itemUser = [...modItem.itemUser, 'Greninja-Bond'];
++			}
++		}
++	},
++	actions: {
++		canMegaEvo(pokemon) {
++			const item = pokemon.getItem();
++			if (pokemon.baseSpecies.id === 'greninjabond' && item.id === 'greninjite') {
++				return 'Greninja-Mega';
++			}
++			return Object.getPrototypeOf(this).canMegaEvo.call(this, pokemon);
++		},
 +	},
 +};
 diff --git a/data/mods/championsmd/moves.ts b/data/mods/championsmd/moves.ts
