@@ -3,7 +3,7 @@
 # The patch is built into this file, so nothing else needs to be copied. Requires: git, Node.js >= 22.18, npm.
 set -euo pipefail
 COMMIT=d601443456c795f77c6e4f2b5b459167f2b10a3c   # Showdown version this was tested against
-PATCH_VERSION=5a6e8ee2
+PATCH_VERSION=e94b57de
 
 echo "[1/5] setup.sh patch version $PATCH_VERSION"
 PATCH_FILE="$(mktemp)"
@@ -12,7 +12,7 @@ diff --git a/config/formats.ts b/config/formats.ts
 index 9a65139..79701cb 100644
 --- a/config/formats.ts
 +++ b/config/formats.ts
-@@ -18,6 +18,181 @@ The column value will be ignored for repeat sections.
+@@ -18,6 +18,167 @@ The column value will be ignored for repeat sections.
  */
  
  export const Formats: import('../sim/dex-formats').FormatList = [
@@ -127,32 +127,18 @@ index 9a65139..79701cb 100644
 +		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!Open Team Sheets', 'Force Open Team Sheets', 'VGChess', 'Best of = 3'],
 +	},
 +	{
-+		name: "[Gen 9 Champions] VGC Possession",
-+		desc: `FPS-inspired VGC 2026 Reg M-C (Open Team Sheets optional): whenever your Pokémon directly knocks out an opposing Pokémon with an attack, it possesses the fallen foe—transforming into its species, typing, stats, Ability, and moveset, and equipping its held item while keeping its own current HP%.`,
-+		mod: 'champions',
++		name: "[Gen 9 Champions] VGC 2026 Reg M-D",
++		desc: `Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027, Version 1.3.0): adds 24 newly usable Pokémon (Heatran, Latias, Latios, Regirock, Regice, Registeel, Regigigas, Regieleki, Regidrago, Cobalion, Terrakion, Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran with Water Compaction, Mega Latias, Mega Latios, Mega Tatsugiri with Special Order), 12 new items (Choice Band/Specs, Assault Vest, Weakness Policy, Flame/Toxic/Adrenaline Orb, Mirror Herb + Mega Stones), and all 1.3.0 balance changes with updated move/ability descriptions.`,
++		mod: 'championsmd',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', 'VGC Possession'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', 'Reg M-D'],
 +	},
 +	{
-+		name: "[Gen 9 Champions] VGC Possession (Bo3)",
-+		desc: `Best-of-3 version of VGC Possession: mandatory Open Team Sheets, and knocking out an opposing Pokémon transforms the attacker into that foe's form, Ability, moveset, and held item while keeping current HP%.`,
-+		mod: 'champions',
++		name: "[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)",
++		desc: `Best-of-3 version of Pokémon Champions Regulation Set M-D (Version 1.3.0): mandatory Open Team Sheets, all 24 new Pokémon & 4 Mega Evolutions (Mega Heatran, Mega Latias, Mega Latios, Mega Tatsugiri), 12 new held items, and updated 1.3.0 moves/abilities.`,
++		mod: 'championsmd',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!Open Team Sheets', 'Force Open Team Sheets', 'VGC Possession', 'Best of = 3'],
-+	},
-+	{
-+		name: "[Gen 9] VGC Reg G+",
-+		desc: `Gen 9 VGC Regulation G (Limit One Restricted, Open Team Sheets optional) expanded with all missing Restricted Legendaries (Xerneas, Yveltal, Zygarde) and missing Sub-Legendaries (Type: Null, Silvally, Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini).`,
-+		mod: 'gen9',
-+		gameType: 'doubles',
-+		ruleset: ['[Gen 9] VGC 2024 Reg G', 'Reg G Plus'],
-+	},
-+	{
-+		name: "[Gen 9] VGC Reg G+ (Bo3)",
-+		desc: `Best-of-3 version of Gen 9 VGC Reg G+: mandatory Open Team Sheets, Limit One Restricted, plus all missing Restricted Legendaries (Xerneas, Yveltal, Zygarde) and missing Sub-Legendaries (Type: Null, Silvally, Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini).`,
-+		mod: 'gen9',
-+		gameType: 'doubles',
-+		ruleset: ['[Gen 9] VGC 2024 Reg G', '!Open Team Sheets', 'Force Open Team Sheets', 'Reg G Plus', 'Best of = 3'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!Open Team Sheets', 'Force Open Team Sheets', 'Reg M-D', 'Best of = 3'],
 +	},
 +	{
 +		name: "[Gen 1] VGC",
@@ -592,7 +578,7 @@ diff --git a/data/rulesets.ts b/data/rulesets.ts
 index 5103c04..76f3d0c 100644
 --- a/data/rulesets.ts
 +++ b/data/rulesets.ts
-@@ -775,6 +775,1624 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -775,6 +775,1644 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timer Add Per Turn = 5', 'Timer Max Per Turn = 15', 'Timer Max First Turn = 40',
  		],
  	},
@@ -1168,81 +1154,87 @@ index 5103c04..76f3d0c 100644
 +			}
 +		},
 +	},
-+	vgcpossession: {
++	regmd: {
 +		effectType: 'Rule',
-+		name: 'VGC Possession',
-+		desc: "Whenever your Pokémon directly knocks out an opposing Pokémon with an attack, it possesses the fallen foe: transforming into its species, typing, stats, Ability, and moveset, and copying its held item while keeping its own current HP%",
-+		onBegin() {
-+			this.add('rule', 'VGC Possession: Knocking out an opposing Pokemon transforms the attacker into the fallen foe (form, Ability, moveset, and held item) while keeping current HP%.');
-+		},
-+		onFaint(target, source, effect) {
-+			if (this.ended || !target.side.pokemonLeft) return;
-+			if (!effect || effect.effectType !== 'Move') return;
-+			if (!source || !target || source === target || source.isAlly(target)) return;
-+			if (source.fainted || source.hp <= 0) return;
-+			if (this.activeMove && (this.activeMove as any).__vgcPossessionDone) return;
-+			if (this.activeMove) (this.activeMove as any).__vgcPossessionDone = true;
-+			const stolenItem = target.item;
-+			const wasFainted = target.fainted;
-+			const targetWasTransformed = target.transformed;
-+			const sourceWasTransformed = source.transformed;
-+			const subVolatile = target.volatiles['substitute'];
-+			target.fainted = false;
-+			target.transformed = false;
-+			source.transformed = false;
-+			if (subVolatile) delete target.volatiles['substitute'];
-+			let transformed = false;
-+			try {
-+				transformed = source.transformInto(target, this.effect);
-+			} finally {
-+				target.fainted = wasFainted;
-+				target.transformed = targetWasTransformed;
-+				if (!transformed) source.transformed = sourceWasTransformed;
-+				if (subVolatile) target.volatiles['substitute'] = subVolatile;
-+			}
-+			if (!transformed) return;
-+			if (stolenItem) {
-+				source.setItem(stolenItem, source, this.effect);
-+				this.add('-item', source, this.dex.items.get(stolenItem).name, '[from] VGC Possession', `[of] ${target}`);
-+			}
-+			this.add('-message', `👻 Possession! ${source.name} took ${target.name}'s form, moveset${stolenItem ? `, and ${this.dex.items.get(stolenItem).name}` : ''}!`);
-+		},
-+	},
-+	reggplus: {
-+		effectType: 'Rule',
-+		name: 'Reg G Plus',
-+		desc: "Adds the missing Restricted Legendaries (Xerneas, Yveltal, Zygarde) and missing Sub-Legendaries (Type: Null, Silvally, Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini) to Gen 9 VGC Regulation G",
++		name: 'Reg M-D',
++		desc: "Official Pokémon Champions Regulation Set M-D (Version 1.3.0, Dec 2, 2026): enables all 24 new Pokémon, 4 Mega Evolutions (Mega Heatran with Water Compaction, Mega Latias, Mega Latios, Mega Tatsugiri with Special Order), 12 new held items (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Mega Stones), and Version 1.3.0 learnset/balance updates",
 +		ruleset: [
-+			'+Xerneas', '+Yveltal', '+Zygarde', '+Zygarde-10%', '+Zygarde-Complete',
-+			'+Type: Null', '+Silvally',
-+			'+Tapu Koko', '+Tapu Lele', '+Tapu Bulu', '+Tapu Fini',
++			'+Heatran', '+Latias', '+Latios',
++			'+Regirock', '+Regice', '+Registeel', '+Regigigas', '+Regieleki', '+Regidrago',
++			'+Cobalion', '+Terrakion', '+Virizion',
++			'+Grumpig', '+Flygon', '+Zangoose', '+Seviper', '+Kecleon', '+Cryogonal',
++			'+Greninja-Bond', '+Battle Bond',
++			'+Grafaiai', '+Flamigo', '+Dondozo', '+Tatsugiri', '+Tatsugiri-Droopy', '+Tatsugiri-Stretchy',
++			'+Water Compaction', '+Special Order',
++			'+Choice Band', '+Choice Specs', '+Assault Vest', '+Weakness Policy',
++			'+Flame Orb', '+Toxic Orb', '+Adrenaline Orb', '+Mirror Herb',
++			'+Latiasite', '+Latiosite',
 +		],
 +		onBegin() {
-+			this.add('rule', 'Reg G+: Missing Restricted Legendaries (Xerneas, Yveltal, Zygarde) and Sub-Legendaries (Type: Null, Silvally, Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini) are legal.');
++			this.add('rule', 'Regulation Set M-D (v1.3.0): 24 new Pokemon, 4 Megas (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new items, and Dec 2 balance updates active.');
++		},
++		onAfterMega(pokemon) {
++			if (pokemon.species.id === 'heatranmega') {
++				const hadFlashFire = !!(pokemon.m as any).hadFlashFire || !!pokemon.volatiles['flashfire'];
++				if (pokemon.ability !== 'watercompaction') {
++					pokemon.setAbility('watercompaction', pokemon);
++				}
++				if (hadFlashFire && !pokemon.volatiles['flashfire']) {
++					pokemon.addVolatile('flashfire');
++				}
++			} else if (pokemon.species.id.startsWith('tatsugiri') && pokemon.species.id.includes('mega')) {
++				if (pokemon.ability !== 'specialorder') {
++					pokemon.setAbility('specialorder', pokemon);
++				}
++			}
 +		},
 +		onChangeSet(set) {
 +			const species = this.dex.species.get(set.species);
 +			const baseId = this.toID(species.baseSpecies || species.name);
-+			const regGPlusMons = new Set([
-+				'xerneas', 'yveltal', 'zygarde',
-+				'typenull', 'silvally',
-+				'tapukoko', 'tapulele', 'tapubulu', 'tapufini',
++			const regMdMons = new Set([
++				'heatran', 'latias', 'latios',
++				'regirock', 'regice', 'registeel', 'regigigas', 'regieleki', 'regidrago',
++				'cobalion', 'terrakion', 'virizion',
++				'grumpig', 'flygon', 'zangoose', 'seviper', 'kecleon', 'cryogonal',
++				'greninjabond', 'grafaiai', 'flamigo', 'dondozo', 'tatsugiri',
 +			]);
-+			if (!regGPlusMons.has(baseId) && !regGPlusMons.has(species.id)) return;
-+			this.ruleTable.set('+pokemon:' + species.id, '');
-+			this.ruleTable.set('+basepokemon:' + baseId, '');
-+			for (const abilName of Object.values(species.abilities)) {
-+				if (abilName) this.ruleTable.set('+ability:' + this.toID(abilName), '');
-+			}
++			const regMdItems = new Set([
++				'choiceband', 'choicespecs', 'assaultvest', 'weaknesspolicy',
++				'flameorb', 'toxicorb', 'adrenalineorb', 'mirrorherb',
++				'heatranite', 'latiasite', 'latiosite', 'tatsugirite', 'tatsugirinite',
++			]);
 +			const item = this.dex.items.get(set.item);
-+			if (item.exists && item.onMemory) {
++			if (item.exists && regMdItems.has(item.id)) {
 +				this.ruleTable.set('+item:' + item.id, '');
 +			}
++			if (regMdMons.has(baseId) || regMdMons.has(species.id)) {
++				this.ruleTable.set('+pokemon:' + species.id, '');
++				this.ruleTable.set('+basepokemon:' + baseId, '');
++				for (const abilName of Object.values(species.abilities)) {
++					if (abilName) this.ruleTable.set('+ability:' + this.toID(abilName), '');
++				}
++				if (item.exists && (item.megaStone || item.forcedForme)) {
++					const targetForme = this.dex.species.get(item.megaStone || item.forcedForme);
++					if (targetForme.exists) {
++						this.ruleTable.set('+pokemon:' + targetForme.id, '');
++						for (const abilName of Object.values(targetForme.abilities)) {
++							if (abilName) this.ruleTable.set('+ability:' + this.toID(abilName), '');
++						}
++					}
++				}
++			}
++			const v130Moves: { [id: string]: string[] } = {
++				psychup: ['absol', 'alakazam', 'altaria', 'annihilape', 'audino', 'castform', 'cofagrigus', 'drampa', 'liepard', 'mawile', 'mrmime', 'musharna', 'roserade', 'rotom', 'slurpuff', 'starmie', 'weavile'],
++				slackoff: ['emboar'],
++				roost: ['beedrill', 'hydreigon'],
++				tailwind: ['emolga'],
++				wonderroom: ['umbreon'],
++				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
++			};
 +			const gen9Dex = this.dex.forGen(9);
 +			const gen8Dex = this.dex.forGen(8);
-+			const gen7Dex = this.dex.forGen(7);
-+			const canLearnInPastGens = (moveId: string) => {
-+				for (const d of [this.dex, gen9Dex, gen8Dex, gen7Dex]) {
++			const canLearnInMainline = (moveId: string) => {
++				for (const d of [this.dex, gen9Dex, gen8Dex]) {
 +					for (const sid of [species.id, baseId, this.toID(species.changesFrom), this.toID(species.prevo)]) {
 +						if (!sid) continue;
 +						const lset = d.species.getLearnsetData(sid)?.learnset;
@@ -1254,29 +1246,43 @@ index 5103c04..76f3d0c 100644
 +			for (const moveName of set.moves || []) {
 +				const move = this.dex.moves.get(moveName);
 +				if (!move.exists) continue;
-+				if (canLearnInPastGens(move.id) && !this.ruleTable.has('-move:' + move.id)) {
-+					this.ruleTable.set('+move:' + move.id, '');
++				if ((v130Moves[move.id] && v130Moves[move.id].includes(baseId)) ||
++					((regMdMons.has(baseId) || regMdMons.has(species.id)) && canLearnInMainline(move.id))) {
++					if (!this.ruleTable.has('-move:' + move.id)) {
++						this.ruleTable.set('+move:' + move.id, '');
++					}
 +				}
 +			}
 +		},
 +		checkCanLearn(move, species, setSources, set) {
 +			const baseId = this.toID(species.baseSpecies || species.name);
-+			const regGPlusMons = new Set([
-+				'xerneas', 'yveltal', 'zygarde',
-+				'typenull', 'silvally',
-+				'tapukoko', 'tapulele', 'tapubulu', 'tapufini',
++			const v130Moves: { [id: string]: string[] } = {
++				psychup: ['absol', 'alakazam', 'altaria', 'annihilape', 'audino', 'castform', 'cofagrigus', 'drampa', 'liepard', 'mawile', 'mrmime', 'musharna', 'roserade', 'rotom', 'slurpuff', 'starmie', 'weavile'],
++				slackoff: ['emboar'],
++				roost: ['beedrill', 'hydreigon'],
++				tailwind: ['emolga'],
++				wonderroom: ['umbreon'],
++				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
++			};
++			if (v130Moves[move.id]?.includes(baseId)) return null;
++			const problem = this.checkCanLearn(move, species, setSources, set);
++			if (!problem) return null;
++			const regMdMons = new Set([
++				'heatran', 'latias', 'latios',
++				'regirock', 'regice', 'registeel', 'regigigas', 'regieleki', 'regidrago',
++				'cobalion', 'terrakion', 'virizion',
++				'grumpig', 'flygon', 'zangoose', 'seviper', 'kecleon', 'cryogonal',
++				'greninjabond', 'grafaiai', 'flamigo', 'dondozo', 'tatsugiri',
 +			]);
-+			if (!regGPlusMons.has(baseId) && !regGPlusMons.has(species.id)) {
-+				return this.checkCanLearn(move, species, setSources, set);
-+			}
-+			for (const d of [this.dex, this.dex.forGen(9), this.dex.forGen(8), this.dex.forGen(7)]) {
++			if (!regMdMons.has(baseId) && !regMdMons.has(species.id)) return problem;
++			for (const d of [this.dex, this.dex.forGen(9), this.dex.forGen(8)]) {
 +				for (const sid of [species.id, baseId, this.toID(species.changesFrom), this.toID(species.prevo)]) {
 +					if (!sid) continue;
 +					const lset = d.species.getLearnsetData(sid)?.learnset;
 +					if (lset && lset[move.id]) return null;
 +				}
 +			}
-+			return this.checkCanLearn(move, species, setSources, set);
++			return problem;
 +		},
 +	},
 +	rbyvgc: {
@@ -2217,7 +2223,7 @@ index 5103c04..76f3d0c 100644
  	vgctimer: {
  		effectType: 'Rule',
  		name: 'VGC Timer',
-@@ -785,6 +2403,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -785,6 +2423,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timeout Auto Choose', 'DC Timer Bank',
  		],
  	},
@@ -2470,7 +2476,7 @@ index ce18056..da15c37 100644
  import { BattleStream } from "../sim/battle-stream";
  import { RoomGamePlayer, RoomGame } from "./room-game";
  import * as ConfigLoader from './config-loader';
-@@ -470,6 +470,248 @@ export interface RoomBattlePlayerOptions {
+@@ -470,6 +470,241 @@ export interface RoomBattlePlayerOptions {
  	hidden?: boolean;
  }
  
@@ -2569,18 +2575,11 @@ index ce18056..da15c37 100644
 +			"Luật VGC Đấu Đôi 2v2 tiêu chuẩn cho Thế hệ 2 (GSC) giữ nguyên cơ chế GSC gốc: Closed Team Sheets (ẩn đội hình), Mang 6 Chọn 4 ở Cấp 50, Species Clause, Item Clause = 1 (không trùng vật phẩm), đồng hồ VGC, cấm Mewtwo, Mew, Lugia, Ho-Oh và Celebi.",
 +		],
 +		[
-+			'vgcpossession',
-+			'VGC Possession',
-+			"Whenever your Pokémon directly knocks out an opposing Pokémon with an attack, it possesses the fallen foe—transforming into its species, typing, stats, Ability, and moveset, and equipping its held item while keeping its own current HP% (no slot swapping).",
-+			'Chiếm Hữu (VGC Possession)',
-+			"Mỗi khi Pokémon của bạn trực tiếp hạ gục Pokémon đối thủ bằng một đòn tấn công, nó sẽ chiếm hữu kẻ địch vừa ngã xuống: biến hình thành loài, hệ, chỉ số, Ability, bộ chiêu thức và trang bị luôn vật phẩm của đối thủ đó trong khi vẫn giữ nguyên % HP hiện tại (không đổi vị trí trên sân).",
-+		],
-+		[
-+			'reggplus',
-+			'Reg G+',
-+			"Gen 9 VGC Regulation G (Limit One Restricted) expanded with the missing Restricted Legendaries (Xerneas, Yveltal, Zygarde) and missing Sub-Legendaries (Type: Null, Silvally, Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini).",
-+			'Reg G+ (Mở Rộng Reg G)',
-+			"Thể thức Gen 9 VGC Regulation G (giới hạn 1 Restricted) được bổ sung thêm các Restricted Legendary còn thiếu (Xerneas, Yveltal, Zygarde) và các Sub-Legendary còn thiếu (Type: Null, Silvally, Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini).",
++			'regmd',
++			'Regulation Set M-D (v1.3.0)',
++			"Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027): adds 24 new Pokémon (Heatran, Latias, Latios, Regirock/Regice/Registeel/Regigigas/Regieleki/Regidrago, Cobalion/Terrakion/Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new held items (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Mega Stones), and Version 1.3.0 balance updates (Rock Slide 95% acc / 20% flinch, 100% Screech/Metal Sound/Steel Wing/Frost Breath, Flash Fire persisting through Mega, Stalwart ignoring Substitute, and new learnsets).",
++			'Regulation Set M-D (v1.3.0)',
++			"Thể thức chính thức Pokémon Champions Regulation Set M-D (02/12/2026 – 03/03/2027): bổ sung 24 Pokémon mới (Heatran, Latias, Latios, bộ Regi, bộ Kiếm Thánh, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega mới (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 Item mới (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Đá Mega), cùng toàn bộ cập nhật cân bằng v1.3.0 (Rock Slide 95% chính xác / 20% choáng, Screech/Metal Sound/Steel Wing/Frost Breath 100%, Flash Fire giữ nguyên sau Mega, Stalwart xuyên Substitute, và bộ chiêu mới).",
 +		],
 +		[
 +			'archessengine',
@@ -2719,7 +2718,7 @@ index ce18056..da15c37 100644
  export interface RoomBattleOptions {
  	format: string;
  	/**
-@@ -482,6 +724,7 @@ export interface RoomBattleOptions {
+@@ -482,6 +717,7 @@ export interface RoomBattleOptions {
  	 */
  	players: RoomBattlePlayerOptions[];
  	delayedStart?: boolean | 'multi';
@@ -2727,7 +2726,7 @@ index ce18056..da15c37 100644
  	challengeType?: ChallengeType;
  	allowRenames?: boolean;
  	rated?: number | boolean | null;
-@@ -505,6 +748,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -505,6 +741,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  	override readonly title: string;
  	override readonly allowRenames: boolean;
  	readonly format: string;
@@ -2737,7 +2736,7 @@ index ce18056..da15c37 100644
  	/** Will exist even if the game is unrated, in case it's later forced to be rated */
  	readonly ladder: string;
  	readonly gameType: string | undefined;
-@@ -538,6 +784,8 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -538,6 +777,8 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  	score: number[] | null = null;
  	inputLog: string[] | null = null;
  	turn = 0;
@@ -2746,7 +2745,7 @@ index ce18056..da15c37 100644
  	rqid = 1;
  	requestCount = 0;
  	options: RoomBattleOptions;
-@@ -590,6 +838,27 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -590,6 +831,27 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			const p = options.players[i];
 +			if (i === 0 && (!this.room.parent || !(this.room.parent as any).bo3BanPickInitialized)) {
 +				if (this.room.parent) (this.room.parent as any).bo3BanPickInitialized = true;
@@ -2774,7 +2773,7 @@ index ce18056..da15c37 100644
  		}
  		if (options.inputLog) {
  			let scanIndex = 0;
-@@ -604,7 +873,17 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -604,7 +866,17 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			}
  		}
  		this.timer = new RoomBattleTimer(this);
@@ -2793,7 +2792,7 @@ index ce18056..da15c37 100644
  		this.start();
  	}
  
-@@ -706,6 +985,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -706,6 +978,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			Rooms.global.onCreateBattleRoom(users, this.room, { rated: this.rated });
  			this.started = true;
  			this.room.add(`|uhtmlchange|invites|`);
@@ -2801,7 +2800,7 @@ index ce18056..da15c37 100644
  		} else if (!this.started && this.invitesFull()) {
  			this.sendInviteForm(true);
  		}
-@@ -861,6 +1141,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -861,6 +1134,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			this.logData = null;
  		}
  		this.room.parent?.game?.onBattleWin?.(this.room, winnerid);
@@ -2809,7 +2808,7 @@ index ce18056..da15c37 100644
  		// If the room's replay was hidden, don't let users join after the game is over
  		if (this.room.hideReplay) {
  			this.room.settings.modjoin = '%';
-@@ -881,6 +1162,73 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -881,6 +1155,73 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			return this.room.uploadReplay(undefined, undefined, options);
  		}
  	}
@@ -2883,7 +2882,7 @@ index ce18056..da15c37 100644
  	async updateLadder(p1score: number, winnerid: ID) {
  		this.room.rated = 0;
  		const winner = Users.get(winnerid);
-@@ -1167,6 +1515,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -1167,6 +1508,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  		if (user) {
  			player.active = user.inRooms.has(this.roomid);
  			player.knownActive = true;
@@ -2893,7 +2892,7 @@ index ce18056..da15c37 100644
  			const options = {
  				name: player.name,
  				avatar: user.avatar,
-@@ -1226,11 +1577,18 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -1226,11 +1570,18 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  		if (!delayStart) {
  			Rooms.global.onCreateBattleRoom(users as User[], this.room, { rated: this.rated });
  			this.started = true;
@@ -4147,6 +4146,110 @@ index 5e8071c..9bc3ad1 100644
  	getChoiceIndex(isPass?: boolean) {
  		let index = this.choice.actions.length;
  
+diff --git a/data/mods/championsmd/scripts.ts b/data/mods/championsmd/scripts.ts
+new file mode 100644
+--- /dev/null
++++ b/data/mods/championsmd/scripts.ts
+@@ -0,0 +1,12 @@
++export const Scripts: ModdedBattleScriptsData = {
++	inherit: 'champions',
++	init() {
++		for (const id in this.data.Pokedex) {
++			if (id === 'heatranmega') {
++				this.modData('Pokedex', id).abilities = { 0: 'Water Compaction' };
++			} else if (id.startsWith('tatsugiri') && id.includes('mega')) {
++				this.modData('Pokedex', id).abilities = { 0: 'Special Order' };
++			}
++		}
++	},
++};
+diff --git a/data/mods/championsmd/moves.ts b/data/mods/championsmd/moves.ts
+new file mode 100644
+--- /dev/null
++++ b/data/mods/championsmd/moves.ts
+@@ -0,0 +1,36 @@
++export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
++	rockslide: {
++		inherit: true,
++		accuracy: 95,
++		secondary: {
++			chance: 20,
++			volatileStatus: 'flinch',
++		},
++		desc: "Has a 20% chance to make the target flinch.",
++		shortDesc: "20% chance to make the foe(s) flinch.",
++	},
++	screech: {
++		inherit: true,
++		accuracy: 100,
++		desc: "Lowers the target's Defense by 2 stages. (100% accuracy in Champions v1.3.0.)",
++		shortDesc: "Lowers the target's Defense by 2.",
++	},
++	metalsound: {
++		inherit: true,
++		accuracy: 100,
++		desc: "Lowers the target's Special Defense by 2 stages. (100% accuracy in Champions v1.3.0.)",
++		shortDesc: "Lowers the target's Sp. Def by 2.",
++	},
++	steelwing: {
++		inherit: true,
++		accuracy: 100,
++		desc: "Has a 10% chance to raise the user's Defense by 1 stage. (100% accuracy in Champions v1.3.0.)",
++		shortDesc: "10% chance to raise the user's Defense by 1.",
++	},
++	frostbreath: {
++		inherit: true,
++		accuracy: 100,
++		desc: "This move is always a critical hit unless the target is under the effect of Lucky Chant or has the Battle Armor or Shell Armor Abilities. (100% accuracy in Champions v1.3.0.)",
++		shortDesc: "Always results in a critical hit.",
++	},
++};
+diff --git a/data/mods/championsmd/abilities.ts b/data/mods/championsmd/abilities.ts
+new file mode 100644
+--- /dev/null
++++ b/data/mods/championsmd/abilities.ts
+@@ -0,0 +1,41 @@
++export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTable = {
++	specialorder: {
++		name: "Special Order",
++		onStart(pokemon) {
++			this.boost({ spa: 1 }, pokemon);
++		},
++		flags: {},
++		rating: 4,
++		num: 311,
++		desc: "On switch-in, this Pokemon's Special Attack is raised by 1 stage.",
++		shortDesc: "On switch-in, this Pokemon's Sp. Atk is raised by 1 stage.",
++	},
++	stalwart: {
++		inherit: true,
++		onModifyMove(move) {
++			move.tracksTarget = true;
++			move.infiltrates = true;
++		},
++		desc: "This Pokemon's moves cannot be redirected to a different target by any effect and ignore the effects of targets' Substitutes.",
++		shortDesc: "Moves cannot be redirected and ignore Substitute.",
++	},
++	flashfire: {
++		inherit: true,
++		onTryHit(target, source, move) {
++			if (target !== source && move.type === 'Fire') {
++				move.accuracy = true;
++				if (!target.addVolatile('flashfire')) {
++					this.add('-immune', target, '[from] ability: Flash Fire');
++				}
++				(target.m as any).hadFlashFire = true;
++				return null;
++			}
++		},
++		onEnd(pokemon) {
++			if (pokemon.species.isMega) return;
++			pokemon.removeVolatile('flashfire');
++		},
++		desc: "This Pokemon is immune to Fire-type moves and gains the Fire Boost status (1.5x offensive stat on Fire moves) when hit by one. The Fire Boost status persists even if this Pokemon Mega Evolves.",
++		shortDesc: "Immune to Fire; Fire moves boosted 1.5x (persists through Mega Evolution).",
++	},
++};
 VGC_PATCH_EOF
 # Windows line endings would break the patch; remove them.
 tr -d '\r' <"$PATCH_FILE" >"$PATCH_FILE.lf"
@@ -4167,10 +4270,10 @@ if ! git apply "$PATCH_FILE.lf"; then
   echo "ERROR: could not apply the patch. Delete the pokemon-showdown folder (rm -rf pokemon-showdown) and run ./setup.sh again." >&2
   exit 1
 fi
-for rule in "Shared Ally Team" "Shared Bench" "Confusion Friendly Fire" "Infatuation Friendly Fire" "Ally Switch Trade" "Team Healing" "One Mega Per Team" "Partner Item Pass" "Mutual Sacrifice" "Ban Pick" "Kindred Spirits" "Natural Enemies" "Inverse Battle" "Champions Triples" "Reg M-CF" "VGChess" "VGC Possession" "Reg G Plus" "RBY VGC" "GSC VGC" "ARChess Engine" "Overhead Pain" "Telepathy Insight" "Multi Bo3 Series" "VGC Blitz Timer" "No Chat"; do
+for rule in "Shared Ally Team" "Shared Bench" "Confusion Friendly Fire" "Infatuation Friendly Fire" "Ally Switch Trade" "Team Healing" "One Mega Per Team" "Partner Item Pass" "Mutual Sacrifice" "Ban Pick" "Kindred Spirits" "Natural Enemies" "Inverse Battle" "Champions Triples" "Reg M-CF" "VGChess" "Reg M-D" "RBY VGC" "GSC VGC" "ARChess Engine" "Overhead Pain" "Telepathy Insight" "Multi Bo3 Series" "VGC Blitz Timer" "No Chat"; do
   grep -q "name: '$rule'" data/rulesets.ts || { echo "ERROR: rule '$rule' missing after patching." >&2; exit 1; }
 done
-echo "OK: custom rules installed (Shared Ally Team, Shared Bench, Confusion Friendly Fire, Infatuation Friendly Fire, Ally Switch Trade, Team Healing, One Mega Per Team, Partner Item Pass, Mutual Sacrifice, Ban Pick, Kindred Spirits, Natural Enemies, Inverse Battle, Champions Triples, Reg M-CF, VGChess, VGC Possession, Reg G Plus, RBY VGC, GSC VGC, ARChess Engine, Overhead Pain, Telepathy Insight, Multi Bo3 Series, VGC Blitz Timer, No Chat)."
+echo "OK: custom rules installed (Shared Ally Team, Shared Bench, Confusion Friendly Fire, Infatuation Friendly Fire, Ally Switch Trade, Team Healing, One Mega Per Team, Partner Item Pass, Mutual Sacrifice, Ban Pick, Kindred Spirits, Natural Enemies, Inverse Battle, Champions Triples, Reg M-CF, VGChess, Reg M-D, RBY VGC, GSC VGC, ARChess Engine, Overhead Pain, Telepathy Insight, Multi Bo3 Series, VGC Blitz Timer, No Chat)."
 
 echo "[4/5] Installing dependencies (this takes a few minutes)..."
 npm install
