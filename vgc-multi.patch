@@ -1265,7 +1265,7 @@ index 5103c04..76f3d0c 100644
 +				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
 +				headsmash: ['terrakion'],
 +				voltswitch: ['porygonz'],
-+				selfdestruct: ['porygonz'],
++				selfdestruct: ['porygonz', 'heatran'],
 +			};
 +			const gen9Dex = this.dex.forGen(9);
 +			const gen8Dex = this.dex.forGen(8);
@@ -1316,7 +1316,7 @@ index 5103c04..76f3d0c 100644
 +				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
 +				headsmash: ['terrakion'],
 +				voltswitch: ['porygonz'],
-+				selfdestruct: ['porygonz'],
++				selfdestruct: ['porygonz', 'heatran'],
 +			};
 +			if (v130Moves[move.id]?.includes(baseId)) return null;
 +			const problem = this.checkCanLearn(move, species, setSources, set);

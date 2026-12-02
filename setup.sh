@@ -3,7 +3,7 @@
 # The patch is built into this file, so nothing else needs to be copied. Requires: git, Node.js >= 22.18, npm.
 set -euo pipefail
 COMMIT=d601443456c795f77c6e4f2b5b459167f2b10a3c   # Showdown version this was tested against
-PATCH_VERSION=72c8c365
+PATCH_VERSION=c9bc55fa
 
 echo "[1/5] setup.sh patch version $PATCH_VERSION"
 PATCH_FILE="$(mktemp)"
@@ -1275,7 +1275,7 @@ index 5103c04..76f3d0c 100644
 +				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
 +				headsmash: ['terrakion'],
 +				voltswitch: ['porygonz'],
-+				selfdestruct: ['porygonz'],
++				selfdestruct: ['porygonz', 'heatran'],
 +			};
 +			const gen9Dex = this.dex.forGen(9);
 +			const gen8Dex = this.dex.forGen(8);
@@ -1326,7 +1326,7 @@ index 5103c04..76f3d0c 100644
 +				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
 +				headsmash: ['terrakion'],
 +				voltswitch: ['porygonz'],
-+				selfdestruct: ['porygonz'],
++				selfdestruct: ['porygonz', 'heatran'],
 +			};
 +			if (v130Moves[move.id]?.includes(baseId)) return null;
 +			const problem = this.checkCanLearn(move, species, setSources, set);
