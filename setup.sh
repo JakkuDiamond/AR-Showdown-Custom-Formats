@@ -3,7 +3,7 @@
 # The patch is built into this file, so nothing else needs to be copied. Requires: git, Node.js >= 22.18, npm.
 set -euo pipefail
 COMMIT=d601443456c795f77c6e4f2b5b459167f2b10a3c   # Showdown version this was tested against
-PATCH_VERSION=3c42daa5
+PATCH_VERSION=af4d4ce6
 
 echo "[1/5] setup.sh patch version $PATCH_VERSION"
 PATCH_FILE="$(mktemp)"
@@ -578,7 +578,7 @@ diff --git a/data/rulesets.ts b/data/rulesets.ts
 index 5103c04..76f3d0c 100644
 --- a/data/rulesets.ts
 +++ b/data/rulesets.ts
-@@ -775,6 +775,1677 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -775,6 +775,1693 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timer Add Per Turn = 5', 'Timer Max Per Turn = 15', 'Timer Max First Turn = 40',
  		],
  	},
@@ -1159,6 +1159,7 @@ index 5103c04..76f3d0c 100644
 +		name: 'Reg M-D',
 +		desc: "Official Pokémon Champions Regulation Set M-D (Version 1.3.0, Dec 2, 2026): enables all 24 new Pokémon, 4 Mega Evolutions (Mega Heatran with Water Compaction, Mega Latias, Mega Latios, Mega Tatsugiri with Special Order), 12 new held items (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Mega Stones), and Version 1.3.0 learnset/balance updates",
 +		ruleset: [
++			'Terastal Clause',
 +			'+Heatran', '+Latias', '+Latios',
 +			'+Regirock', '+Regice', '+Registeel', '+Regigigas', '+Regieleki', '+Regidrago',
 +			'+Cobalion', '+Terrakion', '+Virizion',
@@ -1172,6 +1173,21 @@ index 5103c04..76f3d0c 100644
 +		],
 +		onBegin() {
 +			this.add('rule', 'Regulation Set M-D (v1.3.0): 24 new Pokemon, 4 Megas (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new items, and Dec 2 balance updates active.');
++			const origCanMegaEvo = this.actions.canMegaEvo.bind(this.actions);
++			this.actions.canMegaEvo = (pokemon) => {
++				const item = pokemon.getItem();
++				if (pokemon.baseSpecies.id === 'greninjabond' && item.id === 'greninjite') {
++					return 'Greninja-Mega';
++				}
++				return origCanMegaEvo(pokemon);
++			};
++			for (const side of this.sides) {
++				for (const pokemon of side.pokemon) {
++					if (pokemon.baseSpecies.id === 'greninjabond' && pokemon.getItem().id === 'greninjite') {
++						pokemon.canMegaEvo = 'Greninja-Mega';
++					}
++				}
++			}
 +		},
 +		onRedirectTarget(target, source, source2, move) {
 +			if (target && target.volatiles['commanding']) {
@@ -2256,7 +2272,7 @@ index 5103c04..76f3d0c 100644
  	vgctimer: {
  		effectType: 'Rule',
  		name: 'VGC Timer',
-@@ -785,6 +2456,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -785,6 +2472,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timeout Auto Choose', 'DC Timer Bank',
  		],
  	},
@@ -4183,7 +4199,7 @@ diff --git a/data/mods/championsmd/scripts.ts b/data/mods/championsmd/scripts.ts
 new file mode 100644
 --- /dev/null
 +++ b/data/mods/championsmd/scripts.ts
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,25 @@
 +export const Scripts: ModdedBattleScriptsData = {
 +	inherit: 'champions',
 +	init() {
@@ -4207,15 +4223,6 @@ new file mode 100644
 +				modItem.itemUser = [...modItem.itemUser, 'Greninja-Bond'];
 +			}
 +		}
-+	},
-+	actions: {
-+		canMegaEvo(pokemon) {
-+			const item = pokemon.getItem();
-+			if (pokemon.baseSpecies.id === 'greninjabond' && item.id === 'greninjite') {
-+				return 'Greninja-Mega';
-+			}
-+			return Object.getPrototypeOf(this).canMegaEvo.call(this, pokemon);
-+		},
 +	},
 +};
 diff --git a/data/mods/championsmd/moves.ts b/data/mods/championsmd/moves.ts
