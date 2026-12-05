@@ -3,7 +3,7 @@
 # The patch is built into this file, so nothing else needs to be copied. Requires: git, Node.js >= 22.18, npm.
 set -euo pipefail
 COMMIT=d601443456c795f77c6e4f2b5b459167f2b10a3c   # Showdown version this was tested against
-PATCH_VERSION=c9bc55fa
+PATCH_VERSION=039f309a
 
 echo "[1/5] setup.sh patch version $PATCH_VERSION"
 PATCH_FILE="$(mktemp)"
@@ -12,7 +12,7 @@ diff --git a/config/formats.ts b/config/formats.ts
 index 9a65139..79701cb 100644
 --- a/config/formats.ts
 +++ b/config/formats.ts
-@@ -18,6 +18,167 @@ The column value will be ignored for repeat sections.
+@@ -18,6 +18,153 @@ The column value will be ignored for repeat sections.
  */
  
  export const Formats: import('../sim/dex-formats').FormatList = [
@@ -20,125 +20,111 @@ index 9a65139..79701cb 100644
 +		section: "Custom",
 +	},
 +	{
-+		name: "[Gen 9 Champions] VGC Reg M-C Multi Lead+Back",
-+		desc: `4 players, 2v2 teams, built on VGC 2026 Reg M-C rules (incl. Open Team Sheets, which all 4 players must accept). Players 1 and 2 bring a team of 6; players 3 and 4 use a copy of their ally's team. Each player picks 2 (lead, then back), with no overlap between allies, and allies see each other's picks. In battle you can also switch to your ally's benched Pok&eacute;mon.`,
++		name: "[Gen 9 Champions] VGC Reg M-D Multi Lead+Back",
++		desc: `4 players, 2v2 teams, built on VGC 2026 Reg M-D rules (incl. Open Team Sheets, which all 4 players must accept). Players 1 and 2 bring a team of 6; players 3 and 4 use a copy of their ally's team. Each player picks 2 (lead, then back), with no overlap between allies, and allies see each other's picks. In battle you can also switch to your ally's benched Pok&eacute;mon.`,
 +		mod: 'champions',
 +		gameType: 'multi',
 +		searchShow: false,
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!! Picked Team Size = 2', 'Shared Ally Team', 'Shared Bench', 'Confusion Friendly Fire', 'Infatuation Friendly Fire', 'Ally Switch Trade', 'Team Healing', 'One Mega Per Team', 'Partner Item Pass', 'Mutual Sacrifice', 'Overhead Pain', 'Telepathy Insight', 'No Chat'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!! Picked Team Size = 2', 'Shared Ally Team', 'Shared Bench', 'Confusion Friendly Fire', 'Infatuation Friendly Fire', 'Ally Switch Trade', 'Team Healing', 'One Mega Per Team', 'Partner Item Pass', 'Mutual Sacrifice', 'Overhead Pain', 'Telepathy Insight', 'No Chat'],
 +	},
 +	{
-+		name: "[Gen 9 Champions] VGC Reg M-C Multi Lead+Back Bo3",
++		name: "[Gen 9 Champions] VGC Reg M-D Multi Lead+Back Bo3",
 +		desc: `Best-of-3 version of the Lead+Back multi format: first team to win 2 games wins. Open Team Sheets are mandatory and shown automatically. The same four players and teams play every game.`,
 +		mod: 'champions',
 +		gameType: 'multi',
 +		searchShow: false,
-+		ruleset: ['[Gen 9 Champions] VGC Reg M-C Multi Lead+Back', '!Open Team Sheets', 'Force Open Team Sheets', 'Multi Bo3 Series'],
++		ruleset: ['[Gen 9 Champions] VGC Reg M-D Multi Lead+Back', '!Open Team Sheets', 'Force Open Team Sheets', 'Multi Bo3 Series'],
 +	},
 +	{
 +		name: "[Gen 9 Champions] VGC Blitz",
-+		desc: `VGC Reg M-C in fast forward: Open Team Sheets are mandatory, and a short timer that cannot be turned off (2 minutes of Team Preview, 3 minutes Your Time, 20 seconds per turn).`,
++		desc: `VGC Reg M-D in fast forward: Open Team Sheets are mandatory, and a short timer that cannot be turned off (2 minutes of Team Preview, 3 minutes Your Time, 20 seconds per turn).`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!VGC Timer', '!Open Team Sheets', 'Force Open Team Sheets', 'VGC Blitz Timer'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!VGC Timer', '!Open Team Sheets', 'Force Open Team Sheets', 'VGC Blitz Timer'],
 +	},
 +	{
 +		name: "[Gen 9 Champions] VGC Blitz (Bo3)",
 +		desc: `Best-of-3 version of VGC Blitz: mandatory Open Team Sheets and a short timer that cannot be turned off.`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!VGC Timer', '!Open Team Sheets', 'Force Open Team Sheets', 'VGC Blitz Timer', 'Best of = 3'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!VGC Timer', '!Open Team Sheets', 'Force Open Team Sheets', 'VGC Blitz Timer', 'Best of = 3'],
 +	},
 +	{
 +		name: "[Gen 9 Champions] VGC Ban Pick",
-+		desc: `MOBA-style Ban Pick built on VGC 2026 Reg M-C (Open Team Sheets optional): bring 6 Pokémon, secretly ban 1 of your opponent's Pokémon (revealed once both players lock in), and then pick 4 (2 leads + 2 back) from your remaining 5.`,
++		desc: `MOBA-style Ban Pick built on VGC 2026 Reg M-D (Open Team Sheets optional): bring 6 Pokémon, secretly ban 1 of your opponent's Pokémon (revealed once both players lock in), and then pick 4 (2 leads + 2 back) from your remaining 5.`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', 'Ban Pick'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', 'Ban Pick'],
 +	},
 +	{
 +		name: "[Gen 9 Champions] VGC Ban Pick (Bo3)",
 +		desc: `Best-of-3 version of VGC Ban Pick: mandatory Open Team Sheets, bring 6 Pokémon, secretly ban 1 of your opponent's Pokémon each game (cannot ban the same Pokémon two games in a row), and then pick 4 from your remaining 5.`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!Open Team Sheets', 'Force Open Team Sheets', 'Ban Pick', 'Best of = 3'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!Open Team Sheets', 'Force Open Team Sheets', 'Ban Pick', 'Best of = 3'],
 +	},
 +	{
 +		name: "[Gen 9 Champions] VGC Kindred & Enemies",
-+		desc: `VGC 2026 Reg M-C with Kindred Spirits & Natural Enemies (Open Team Sheets optional): allied lore pairs resonate for shared buffs when active together, while opposing canonical rivals trigger turf wars and duel mechanics across the field.`,
++		desc: `VGC 2026 Reg M-D with Kindred Spirits & Natural Enemies (Open Team Sheets optional): allied lore pairs resonate for shared buffs when active together, while opposing canonical rivals trigger turf wars and duel mechanics across the field.`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', 'Kindred Spirits', 'Natural Enemies'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', 'Kindred Spirits', 'Natural Enemies'],
 +	},
 +	{
 +		name: "[Gen 9 Champions] VGC Kindred & Enemies (Bo3)",
 +		desc: `Best-of-3 version of VGC Kindred & Enemies: mandatory Open Team Sheets, allied Kindred Spirits resonances, and opposing Natural Enemies rivalries.`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!Open Team Sheets', 'Force Open Team Sheets', 'Kindred Spirits', 'Natural Enemies', 'Best of = 3'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!Open Team Sheets', 'Force Open Team Sheets', 'Kindred Spirits', 'Natural Enemies', 'Best of = 3'],
 +	},
 +	{
 +		name: "[Gen 9 Champions] VGC Inverse Battle",
-+		desc: `Gen 6-style Inverse Battle built on VGC 2026 Reg M-C (Open Team Sheets optional): the type effectiveness chart is inverted so super-effective and resisted matchups are swapped, and type-chart immunities become 2x weaknesses.`,
++		desc: `Gen 6-style Inverse Battle built on VGC 2026 Reg M-D (Open Team Sheets optional): the type effectiveness chart is inverted so super-effective and resisted matchups are swapped, and type-chart immunities become 2x weaknesses.`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', 'Inverse Battle'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', 'Inverse Battle'],
 +	},
 +	{
 +		name: "[Gen 9 Champions] VGC Inverse Battle (Bo3)",
 +		desc: `Best-of-3 version of VGC Inverse Battle: mandatory Open Team Sheets and inverted type effectiveness.`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!Open Team Sheets', 'Force Open Team Sheets', 'Inverse Battle', 'Best of = 3'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!Open Team Sheets', 'Force Open Team Sheets', 'Inverse Battle', 'Best of = 3'],
 +	},
 +	{
-+		name: "[Gen 9 Champions] Triples Reg M-C",
-+		desc: `6v6 Triple Battles built on Pokémon Champions Regulation M-C rules (Closed Team Sheets): bring 6 and send out all 6 (3 active at a time: Left, Center, Right). Positioning determines adjacency for attacks, spread moves, and abilities; flank Pokémon can use Shift to swap with the Center ally, and single-target Flying-type, Pulse, and Aura moves can target any Pokémon regardless of position.`,
++		name: "[Gen 9 Champions] Triples Reg M-D",
++		desc: `6v6 Triple Battles built on Pokémon Champions Regulation M-D rules (Closed Team Sheets): bring 6 and send out all 6 (3 active at a time: Left, Center, Right). Positioning determines adjacency for attacks, spread moves, and abilities; flank Pokémon can use Shift to swap with the Center ally, and single-target Flying-type, Pulse, and Aura moves can target any Pokémon regardless of position.`,
 +		mod: 'champions',
 +		gameType: 'triples',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!! Picked Team Size = 6', '!Open Team Sheets', 'Champions Triples'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!! Picked Team Size = 6', '!Open Team Sheets', 'Champions Triples'],
 +	},
 +	{
-+		name: "[Gen 9 Champions] VGC Reg M-CF",
-+		desc: `VGC 2026 Reg M-C expanded with every Sub-Legendary ("Non-Restricted Legendary") Pokémon across Generations 1–9, all of their forms (including Regional, Therian, Mask, Memory, and Mega forms), and their required items (Mega Stones, Soul Dew, Ogerpon Masks, and Silvally Memories). Pre-evolutions (Type: Null and Kubfu) are excluded. Ogerpon receives its +1 Embody Aspect stat boost once per battle on its first switch-in (lost permanently upon switching out). Open Team Sheets optional.`,
++		name: "[Gen 9 Champions] VGC Reg M-DF",
++		desc: `VGC 2026 Reg M-D expanded with every Sub-Legendary ("Non-Restricted Legendary") Pokémon across Generations 1–9, all of their forms (including Regional, Therian, Mask, Memory, and Mega forms), and their required items (Mega Stones, Soul Dew, Ogerpon Masks, and Silvally Memories). Pre-evolutions (Type: Null and Kubfu) are excluded. Ogerpon receives its +1 Embody Aspect stat boost once per battle on its first switch-in (lost permanently upon switching out). Open Team Sheets optional.`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', 'Reg M-CF'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', 'Reg M-DF'],
 +	},
 +	{
-+		name: "[Gen 9 Champions] VGC Reg M-CF (Bo3)",
-+		desc: `Best-of-3 version of VGC Reg M-CF: mandatory Open Team Sheets, base Reg M-C pool plus all Sub-Legendary ("Non-Restricted Legendary") Pokémon, their forms, and their required items (excluding pre-evolutions Type: Null and Kubfu), with Ogerpon's once-per-battle +1 Embody Aspect boost on first switch-in.`,
++		name: "[Gen 9 Champions] VGC Reg M-DF (Bo3)",
++		desc: `Best-of-3 version of VGC Reg M-DF: mandatory Open Team Sheets, base Reg M-D pool plus all Sub-Legendary ("Non-Restricted Legendary") Pokémon, their forms, and their required items (excluding pre-evolutions Type: Null and Kubfu), with Ogerpon's once-per-battle +1 Embody Aspect boost on first switch-in.`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!Open Team Sheets', 'Force Open Team Sheets', 'Reg M-CF', 'Best of = 3'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!Open Team Sheets', 'Force Open Team Sheets', 'Reg M-DF', 'Best of = 3'],
 +	},
 +	{
-+		name: "[Gen 9 Champions] VGChess Reg M-C",
-+		desc: `Chess-infused VGC 2026 Reg M-C (Open Team Sheets optional): at Team Preview, interactively assign 4 Chess Roles (♔ King, ♕ Queen, ♖ Rook / ♗ Bishop / ♘ Knight, and ♙ Pawn) to the 4 Pokémon you bring. Features positional straight-file & diagonal attacks, Knight Protect-bypass & Forks, Castling, En Passant, Pawn Promotion, and a Regicide win condition (knocking out the enemy ♔ King immediately wins the battle).`,
++		name: "[Gen 9 Champions] VGChess Reg M-D",
++		desc: `Chess-infused VGC 2026 Reg M-D (Open Team Sheets optional): at Team Preview, interactively assign 4 Chess Roles (♔ King, ♕ Queen, ♖ Rook / ♗ Bishop / ♘ Knight, and ♙ Pawn) to the 4 Pokémon you bring. Features positional straight-file & diagonal attacks, Knight Protect-bypass & Forks, Castling, En Passant, Pawn Promotion, and a Regicide win condition (knocking out the enemy ♔ King immediately wins the battle).`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', 'VGChess'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', 'VGChess'],
 +	},
 +	{
-+		name: "[Gen 9 Champions] VGChess Reg M-C (Bo3)",
-+		desc: `Best-of-3 version of VGChess Reg M-C: mandatory Open Team Sheets, interactive Chess Role assignment (♔ King, ♕ Queen, ♖ Rook / ♗ Bishop / ♘ Knight, ♙ Pawn), positional piece passives, Castling, En Passant, Pawn Promotion, and Regicide win condition.`,
++		name: "[Gen 9 Champions] VGChess Reg M-D (Bo3)",
++		desc: `Best-of-3 version of VGChess Reg M-D: mandatory Open Team Sheets, interactive Chess Role assignment (♔ King, ♕ Queen, ♖ Rook / ♗ Bishop / ♘ Knight, ♙ Pawn), positional piece passives, Castling, En Passant, Pawn Promotion, and Regicide win condition.`,
 +		mod: 'champions',
 +		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!Open Team Sheets', 'Force Open Team Sheets', 'VGChess', 'Best of = 3'],
-+	},
-+	{
-+		name: "[Gen 9 Champions] VGC 2026 Reg M-D",
-+		desc: `Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027, Version 1.3.0): adds 24 newly usable Pokémon (Heatran, Latias, Latios, Regirock, Regice, Registeel, Regigigas, Regieleki, Regidrago, Cobalion, Terrakion, Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Porygon-Z, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran with Water Compaction, Mega Latias, Mega Latios, Mega Tatsugiri with Special Order), 12 new items (Choice Band/Specs, Assault Vest, Weakness Policy, Flame/Toxic/Adrenaline Orb, Mirror Herb + Mega Stones), and all 1.3.0 balance changes with updated move/ability descriptions.`,
-+		mod: 'championsmd',
-+		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', 'Reg M-D'],
-+	},
-+	{
-+		name: "[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)",
-+		desc: `Best-of-3 version of Pokémon Champions Regulation Set M-D (Version 1.3.0): mandatory Open Team Sheets, all 24 new Pokémon & 4 Mega Evolutions (Mega Heatran, Mega Latias, Mega Latios, Mega Tatsugiri), 12 new held items, and updated 1.3.0 moves/abilities.`,
-+		mod: 'championsmd',
-+		gameType: 'doubles',
-+		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-C', '!Open Team Sheets', 'Force Open Team Sheets', 'Reg M-D', 'Best of = 3'],
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!Open Team Sheets', 'Force Open Team Sheets', 'VGChess', 'Best of = 3'],
 +	},
 +	{
 +		name: "[Gen 1] VGC",
@@ -267,10 +253,6 @@ index c72966a..a5813d0 100644
 +			}
 +		},
 +		onModifySpe(spe, pokemon) {
-+			if (this.hasKindredEffect(pokemon, 'pondsovereign') && this.toID(pokemon.species.baseSpecies) === 'poliwrath' &&
-+				!pokemon.hasAbility('swiftswim') && ['raindance', 'primordialsea'].includes(pokemon.effectiveWeather())) {
-+				return this.chainModify(2);
-+			}
 +			if (this.hasKindredEffect(pokemon, 'highvoltagesurf') && pokemon.species.id === 'raichualola' &&
 +				(!this.field.isTerrain('electricterrain') || !pokemon.hasAbility('surgesurfer'))) {
 +				return this.chainModify(2);
@@ -380,6 +362,7 @@ index c72966a..a5813d0 100644
 +		onTryBoost(boost, target, source, effect) {
 +			if (source && target !== source && !target.isAlly(source)) {
 +				if (this.hasKindredEffect(target, 'sweetsavory') ||
++					this.hasKindredEffect(target, 'ancientgolems') ||
 +					(this.hasEnemyEffect(target, 'felinesupremacy') && this.toID(target.species.baseSpecies) === 'meowscarada')) {
 +					let showMsg = false;
 +					let i: BoostID;
@@ -432,6 +415,9 @@ index c72966a..a5813d0 100644
 +		onResidual(pokemon) {
 +			if (this.hasKindredEffect(pokemon, 'twinminds')) {
 +				this.heal(pokemon.baseMaxhp / 8, pokemon);
++			}
++			if (this.hasKindredEffect(pokemon, 'sushikitchen')) {
++				this.heal(pokemon.baseMaxhp / 16, pokemon);
 +			}
 +			if (this.hasKindredEffect(pokemon, 'orchardharvest') && !pokemon.item && pokemon.lastItem &&
 +				this.dex.items.get(pokemon.lastItem).isBerry) {
@@ -578,7 +564,7 @@ diff --git a/data/rulesets.ts b/data/rulesets.ts
 index 5103c04..76f3d0c 100644
 --- a/data/rulesets.ts
 +++ b/data/rulesets.ts
-@@ -775,6 +775,1708 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -775,6 +775,1513 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timer Add Per Turn = 5', 'Timer Max Per Turn = 15', 'Timer Max First Turn = 40',
  		],
  	},
@@ -749,7 +735,7 @@ index 5103c04..76f3d0c 100644
 +	championstriples: {
 +		effectType: 'Rule',
 +		name: 'Champions Triples',
-+		desc: "6v6 Triple Battle rules for Pokémon Champions Reg M-C: 3 active Pokémon per side (Left, Center, Right) with all 6 Pokémon participating. Flank Pokémon only hit adjacent targets unless using single-target Flying-type, Pulse/Aura, or sniping moves, and can use Shift (priority 0) to swap with the Center ally",
++		desc: "6v6 Triple Battle rules for Pokémon Champions Reg M-D: 3 active Pokémon per side (Left, Center, Right) with all 6 Pokémon participating. Flank Pokémon only hit adjacent targets unless using single-target Flying-type, Pulse/Aura, or sniping moves, and can use Shift (priority 0) to swap with the Center ally",
 +		onBegin() {
 +			this.add('rule', 'Champions Triples: 6v6 Triple Battle (Left, Center, Right). Flank Pokemon can Shift to the Center, and single-target Flying/Pulse/Aura moves hit any position.');
 +			for (const pokemon of this.getAllPokemon()) {
@@ -776,10 +762,10 @@ index 5103c04..76f3d0c 100644
 +			}
 +		},
 +	},
-+	regmcf: {
++	regmdf: {
 +		effectType: 'Rule',
-+		name: 'Reg M-CF',
-+		desc: "Adds all Sub-Legendary ('Non-Restricted Legendary') Pokémon across Generations 1–9, all of their forms, and their required items (Mega Stones, Soul Dew, Ogerpon Masks, and Silvally Memories) to the Regulation M-C pool (excluding Type: Null and Kubfu), and grants Ogerpon its +1 Embody Aspect stat boost once per battle on its first switch-in (lost permanently upon switching out)",
++		name: 'Reg M-DF',
++		desc: "Adds all Sub-Legendary ('Non-Restricted Legendary') Pokémon across Generations 1–9, all of their forms, and their required items (Mega Stones, Soul Dew, Ogerpon Masks, and Silvally Memories) to the Regulation M-D pool (excluding Type: Null and Kubfu), and grants Ogerpon its +1 Embody Aspect stat boost once per battle on its first switch-in (lost permanently upon switching out)",
 +		ruleset: [
 +			'+Articuno', '+Articuno-Galar', '+Zapdos', '+Zapdos-Galar', '+Moltres', '+Moltres-Galar',
 +			'+Raikou', '+Entei', '+Suicune',
@@ -797,7 +783,7 @@ index 5103c04..76f3d0c 100644
 +			'+Poison Memory', '+Psychic Memory', '+Rock Memory', '+Steel Memory', '+Water Memory',
 +		],
 +		onBegin() {
-+			this.add('rule', 'Reg M-CF: All Sub-Legendary (Non-Restricted Legendary) Pokemon, their forms, and their required items are legal (Type: Null and Kubfu excluded). Ogerpon gains its +1 Embody Aspect boost once per battle on its first switch-in (lost permanently if switched out).');
++			this.add('rule', 'Reg M-DF: All Sub-Legendary (Non-Restricted Legendary) Pokemon, their forms, and their required items are legal (Type: Null and Kubfu excluded). Ogerpon gains its +1 Embody Aspect boost once per battle on its first switch-in (lost permanently if switched out).');
 +		},
 +		onSwitchIn(pokemon) {
 +			if (this.toID(pokemon.species.baseSpecies || pokemon.species.name) !== 'ogerpon') return;
@@ -833,7 +819,7 @@ index 5103c04..76f3d0c 100644
 +			const species = this.dex.species.get(set.species);
 +			const baseId = this.toID(species.baseSpecies || species.name);
 +			if (species.id === 'typenull' || species.id === 'kubfu' || baseId === 'typenull' || baseId === 'kubfu') {
-+				return [`${species.name} is banned in Reg M-CF (pre-evolutions of Sub-Legendaries are not allowed).`];
++				return [`${species.name} is banned in Reg M-DF (pre-evolutions of Sub-Legendaries are not allowed).`];
 +			}
 +			const subLegends = new Set([
 +				'articuno', 'zapdos', 'moltres', 'raikou', 'entei', 'suicune',
@@ -1152,201 +1138,6 @@ index 5103c04..76f3d0c 100644
 +					this.boost({ atk: -1, spa: -1 }, ally, pokemon);
 +				}
 +			}
-+		},
-+	},
-+	regmd: {
-+		effectType: 'Rule',
-+		name: 'Reg M-D',
-+		desc: "Official Pokémon Champions Regulation Set M-D (Version 1.3.0, Dec 2, 2026): enables all 24 new Pokémon, 4 Mega Evolutions (Mega Heatran with Water Compaction, Mega Latias, Mega Latios, Mega Tatsugiri with Special Order), 12 new held items (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Mega Stones), and Version 1.3.0 learnset/balance updates",
-+		ruleset: [
-+			'Terastal Clause',
-+			'+Heatran', '+Latias', '+Latios',
-+			'+Regirock', '+Regice', '+Registeel', '+Regigigas', '+Regieleki', '+Regidrago',
-+			'+Cobalion', '+Terrakion', '+Virizion',
-+			'+Grumpig', '+Flygon', '+Zangoose', '+Seviper', '+Kecleon', '+Porygon-Z', '+Cryogonal',
-+			'+Greninja-Bond', '+Battle Bond',
-+			'+Grafaiai', '+Flamigo', '+Dondozo', '+Tatsugiri', '+Tatsugiri-Droopy', '+Tatsugiri-Stretchy',
-+			'+Water Compaction', '+Special Order',
-+			'+Choice Band', '+Choice Specs', '+Assault Vest', '+Weakness Policy',
-+			'+Flame Orb', '+Toxic Orb', '+Adrenaline Orb', '+Mirror Herb',
-+			'+Latiasite', '+Latiosite',
-+		],
-+		onBegin() {
-+			this.add('rule', 'Regulation Set M-D (v1.3.0): 24 new Pokemon, 4 Megas (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new items, and Dec 2 balance updates active.');
-+			const origCanMegaEvo = this.actions.canMegaEvo.bind(this.actions);
-+			this.actions.canMegaEvo = (pokemon) => {
-+				const item = pokemon.getItem();
-+				if (pokemon.baseSpecies.id === 'greninjabond' && item.id === 'greninjite') {
-+					return 'Greninja-Mega';
-+				}
-+				return origCanMegaEvo(pokemon);
-+			};
-+			for (const side of this.sides) {
-+				for (const pokemon of side.pokemon) {
-+					if (pokemon.baseSpecies.id === 'greninjabond' && pokemon.getItem().id === 'greninjite') {
-+						pokemon.canMegaEvo = 'Greninja-Mega';
-+					}
-+				}
-+			}
-+		},
-+		onBasePower(basePower, attacker, defender, move) {
-+			if (move.spreadHit && defender && defender.volatiles['commanded']) {
-+				const hasCommandingAlly = defender.side.active.some(
-+					a => a && a !== defender && !a.fainted && a.volatiles['commanding']
-+				);
-+				if (hasCommandingAlly) {
-+					const otherRealTargets = move.target === 'allAdjacent'
-+						? attacker.side.active.some(a => a && a !== attacker && !a.fainted && !a.volatiles['commanding'])
-+						: false;
-+					if (!otherRealTargets) {
-+						move.spreadHit = false;
-+					}
-+				}
-+			}
-+		},
-+		onRedirectTarget(target, source, source2, move) {
-+			if (target && target.volatiles['commanding']) {
-+				const dondozo = target.side.active.find(
-+					ally => ally && ally !== target && !ally.fainted && ally.volatiles['commanded']
-+				);
-+				if (dondozo && this.validTarget(dondozo, source, move.target)) {
-+					return dondozo;
-+				}
-+			}
-+		},
-+		onAfterMega(pokemon) {
-+			if (pokemon.species.id === 'heatranmega') {
-+				const hadFlashFire = !!(pokemon.m as any).hadFlashFire || !!pokemon.volatiles['flashfire'];
-+				if (pokemon.ability !== 'watercompaction') {
-+					pokemon.setAbility('watercompaction', pokemon);
-+				}
-+				if (hadFlashFire && !pokemon.volatiles['flashfire']) {
-+					pokemon.addVolatile('flashfire');
-+				}
-+			} else if (pokemon.species.id.startsWith('tatsugiri') && pokemon.species.id.includes('mega')) {
-+				if (pokemon.ability !== 'specialorder') {
-+					pokemon.setAbility('specialorder', pokemon);
-+				}
-+			}
-+		},
-+		onChangeSet(set) {
-+			const species = this.dex.species.get(set.species);
-+			const baseId = this.toID(species.baseSpecies || species.name);
-+			const regMdMons = new Set([
-+				'heatran', 'latias', 'latios',
-+				'regirock', 'regice', 'registeel', 'regigigas', 'regieleki', 'regidrago',
-+				'cobalion', 'terrakion', 'virizion',
-+				'grumpig', 'flygon', 'zangoose', 'seviper', 'kecleon', 'porygonz', 'cryogonal',
-+				'greninjabond', 'grafaiai', 'flamigo', 'dondozo', 'tatsugiri',
-+			]);
-+			const regMdItems = new Set([
-+				'choiceband', 'choicespecs', 'assaultvest', 'weaknesspolicy',
-+				'flameorb', 'toxicorb', 'adrenalineorb', 'mirrorherb',
-+				'heatranite', 'latiasite', 'latiosite', 'tatsugirite', 'tatsugirinite', 'greninjite',
-+			]);
-+			const item = this.dex.items.get(set.item);
-+			if (item.exists && regMdItems.has(item.id)) {
-+				this.ruleTable.set('+item:' + item.id, '');
-+			}
-+			if (regMdMons.has(baseId) || regMdMons.has(species.id)) {
-+				this.ruleTable.set('+pokemon:' + species.id, '');
-+				this.ruleTable.set('+basepokemon:' + baseId, '');
-+				for (const abilName of Object.values(species.abilities)) {
-+					if (abilName) this.ruleTable.set('+ability:' + this.toID(abilName), '');
-+				}
-+				if (item.exists && (item.megaStone || item.forcedForme)) {
-+					const ms = item.megaStone;
-+					const targetName = typeof ms === 'string' ? ms : (ms && typeof ms === 'object' ? (ms[species.name] || Object.values(ms)[0]) : item.forcedForme);
-+					const targetForme = this.dex.species.get(targetName as string);
-+					if (targetForme.exists) {
-+						this.ruleTable.set('+pokemon:' + targetForme.id, '');
-+						for (const abilName of Object.values(targetForme.abilities)) {
-+							if (abilName) this.ruleTable.set('+ability:' + this.toID(abilName), '');
-+						}
-+					}
-+				}
-+			}
-+			const v130Moves: { [id: string]: string[] } = {
-+				psychup: ['absol', 'alakazam', 'altaria', 'annihilape', 'audino', 'castform', 'cofagrigus', 'drampa', 'liepard', 'mawile', 'mrmime', 'musharna', 'roserade', 'rotom', 'slurpuff', 'starmie', 'weavile'],
-+				slackoff: ['emboar'],
-+				roost: ['beedrill', 'hydreigon'],
-+				tailwind: ['emolga'],
-+				wonderroom: ['umbreon'],
-+				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
-+				headsmash: ['terrakion'],
-+				voltswitch: ['porygonz'],
-+				selfdestruct: ['porygonz', 'heatran'],
-+			};
-+			const gen9Dex = this.dex.forGen(9);
-+			const gen8Dex = this.dex.forGen(8);
-+			const canLearnInMainline = (moveId: string) => {
-+				for (const d of [this.dex, gen9Dex, gen8Dex]) {
-+					for (const sid of [species.id, baseId, this.toID(species.changesFrom), this.toID(species.prevo)]) {
-+						if (!sid) continue;
-+						const lset = d.species.getLearnsetData(sid)?.learnset;
-+						if (lset && lset[moveId]) return true;
-+					}
-+				}
-+				return false;
-+			};
-+			for (const moveName of set.moves || []) {
-+				const move = this.dex.moves.get(moveName);
-+				if (!move.exists) continue;
-+				if (baseId === 'dondozo' && (move.id === 'yawn' || move.id === 'fissure')) continue;
-+				if ((v130Moves[move.id] && v130Moves[move.id].includes(baseId)) ||
-+					((regMdMons.has(baseId) || regMdMons.has(species.id)) && canLearnInMainline(move.id))) {
-+					if (!this.ruleTable.has('-move:' + move.id)) {
-+						this.ruleTable.set('+move:' + move.id, '');
-+					}
-+				}
-+			}
-+		},
-+		onValidateSet(set) {
-+			const species = this.dex.species.get(set.species);
-+			const baseId = this.toID(species.baseSpecies || species.name);
-+			if (baseId === 'dondozo') {
-+				const problems: string[] = [];
-+				for (const moveName of set.moves || []) {
-+					const move = this.dex.moves.get(moveName);
-+					if (move.id === 'yawn' || move.id === 'fissure') {
-+						problems.push(`${species.name} cannot use ${move.name} in Pokémon Champions Regulation M-D.`);
-+					}
-+				}
-+				if (problems.length) return problems;
-+			}
-+		},
-+		checkCanLearn(move, species, setSources, set) {
-+			const baseId = this.toID(species.baseSpecies || species.name);
-+			const v130Moves: { [id: string]: string[] } = {
-+				psychup: ['absol', 'alakazam', 'altaria', 'annihilape', 'audino', 'castform', 'cofagrigus', 'drampa', 'liepard', 'mawile', 'mrmime', 'musharna', 'roserade', 'rotom', 'slurpuff', 'starmie', 'weavile'],
-+				slackoff: ['emboar'],
-+				roost: ['beedrill', 'hydreigon'],
-+				tailwind: ['emolga'],
-+				wonderroom: ['umbreon'],
-+				playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
-+				headsmash: ['terrakion'],
-+				voltswitch: ['porygonz'],
-+				selfdestruct: ['porygonz', 'heatran'],
-+			};
-+			if (v130Moves[move.id]?.includes(baseId)) return null;
-+			const problem = this.checkCanLearn(move, species, setSources, set);
-+			if (!problem) return null;
-+			const regMdMons = new Set([
-+				'heatran', 'latias', 'latios',
-+				'regirock', 'regice', 'registeel', 'regigigas', 'regieleki', 'regidrago',
-+				'cobalion', 'terrakion', 'virizion',
-+				'grumpig', 'flygon', 'zangoose', 'seviper', 'kecleon', 'porygonz', 'cryogonal',
-+				'greninjabond', 'grafaiai', 'flamigo', 'dondozo', 'tatsugiri',
-+			]);
-+			if (!regMdMons.has(baseId) && !regMdMons.has(species.id)) return problem;
-+			for (const d of [this.dex, this.dex.forGen(9), this.dex.forGen(8)]) {
-+				for (const sid of [species.id, baseId, this.toID(species.changesFrom), this.toID(species.prevo)]) {
-+					if (!sid) continue;
-+					const lset = d.species.getLearnsetData(sid)?.learnset;
-+					if (lset && lset[move.id]) return null;
-+				}
-+			}
-+			return problem;
 +		},
 +	},
 +	rbyvgc: {
@@ -2287,7 +2078,7 @@ index 5103c04..76f3d0c 100644
  	vgctimer: {
  		effectType: 'Rule',
  		name: 'VGC Timer',
-@@ -785,6 +2487,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -785,6 +2292,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timeout Auto Choose', 'DC Timer Bank',
  		],
  	},
@@ -2540,7 +2331,7 @@ index ce18056..da15c37 100644
  import { BattleStream } from "../sim/battle-stream";
  import { RoomGamePlayer, RoomGame } from "./room-game";
  import * as ConfigLoader from './config-loader';
-@@ -470,6 +470,241 @@ export interface RoomBattlePlayerOptions {
+@@ -470,6 +470,234 @@ export interface RoomBattlePlayerOptions {
  	hidden?: boolean;
  }
  
@@ -2611,11 +2402,11 @@ index ce18056..da15c37 100644
 +			"Đấu 6v6 với 3 Pokémon trên sân mỗi bên (Trái, Giữa, Phải). Đòn đánh thường, chiêu lan và Intimidate chỉ trúng mục tiêu liền kề, trừ các chiêu tầm xa (chiêu hệ Flying đơn mục tiêu gây sát thương, chiêu Pulse/Aura và Snipe Shot có thể nhắm bất kỳ vị trí nào). Pokémon ở 2 cánh có thể dùng lệnh Shift (ưu tiên 0) để đổi chỗ vào Giữa.",
 +		],
 +		[
-+			'regmcf',
-+			'Reg M-CF',
-+			"Expands the Regulation M-C roster with every Sub-Legendary ('Non-Restricted Legendary') Pokémon from Generations 1–9, all of their forms (Regional, Therian, Mask, Memory, and Mega forms), and their required items (Latiasite, Latiosite, Heatranite, Soul Dew, Ogerpon Masks, and Silvally Memories), while excluding Type: Null and Kubfu. Ogerpon receives its +1 Embody Aspect stat boost (+1 Spe for Teal, +1 SpD for Wellspring, +1 Atk for Hearthflame, +1 Def for Cornerstone) once per battle on its first switch-in, and loses it permanently once switched out.",
-+			'Reg M-CF (Mở rộng Á Thần)',
-+			"Mở rộng Reg M-C với toàn bộ Pokémon Á Thần (Sub-Legendary) từ Gen 1–9, các dạng hình thái (Regional, Therian, Mask, Memory, Mega) và vật phẩm đi kèm (trừ Type: Null và Kubfu). Ngay lần đầu tiên vào sân mỗi trận, Ogerpon tự động kích hoạt Embody Aspect nhận +1 chỉ số theo mặt nạ (+1 Spe Teal, +1 SpD Wellspring, +1 Atk Hearthflame, +1 Def Cornerstone) trong khi vẫn giữ Ability gốc và 1.2x sát thương mặt nạ; khi đổi ra ngoài, hiệu ứng +1 này sẽ mất vĩnh viễn.",
++			'regmdf',
++			'Reg M-DF',
++			"Expands the Regulation M-D roster with every Sub-Legendary ('Non-Restricted Legendary') Pokémon from Generations 1–9, all of their forms (Regional, Therian, Mask, Memory, and Mega forms), and their required items (Latiasite, Latiosite, Heatranite, Soul Dew, Ogerpon Masks, and Silvally Memories), while excluding Type: Null and Kubfu. Ogerpon receives its +1 Embody Aspect stat boost (+1 Spe for Teal, +1 SpD for Wellspring, +1 Atk for Hearthflame, +1 Def for Cornerstone) once per battle on its first switch-in, and loses it permanently once switched out.",
++			'Reg M-DF (Mở rộng Á Thần)',
++			"Mở rộng Reg M-D với toàn bộ Pokémon Á Thần (Sub-Legendary) từ Gen 1–9, các dạng hình thái (Regional, Therian, Mask, Memory, Mega) và vật phẩm đi kèm (trừ Type: Null và Kubfu). Ngay lần đầu tiên vào sân mỗi trận, Ogerpon tự động kích hoạt Embody Aspect nhận +1 chỉ số theo mặt nạ (+1 Spe Teal, +1 SpD Wellspring, +1 Atk Hearthflame, +1 Def Cornerstone) trong khi vẫn giữ Ability gốc và 1.2x sát thương mặt nạ; khi đổi ra ngoài, hiệu ứng +1 này sẽ mất vĩnh viễn.",
 +		],
 +		[
 +			'vgchess',
@@ -2639,13 +2430,6 @@ index ce18056..da15c37 100644
 +			"Luật VGC Đấu Đôi 2v2 tiêu chuẩn cho Thế hệ 2 (GSC) giữ nguyên cơ chế GSC gốc: Closed Team Sheets (ẩn đội hình), Mang 6 Chọn 4 ở Cấp 50, Species Clause, Item Clause = 1 (không trùng vật phẩm), đồng hồ VGC, cấm Mewtwo, Mew, Lugia, Ho-Oh và Celebi.",
 +		],
 +		[
-+			'regmd',
-+			'Regulation Set M-D (v1.3.0)',
-+			"Official Pokémon Champions Regulation Set M-D (Dec 2, 2026 – Mar 3, 2027): adds 24 new Pokémon (Heatran, Latias, Latios, Regirock/Regice/Registeel/Regigigas/Regieleki/Regidrago, Cobalion/Terrakion/Virizion, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Porygon-Z, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega Evolutions (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 new held items (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Mega Stones), and Version 1.3.0 balance updates (Rock Slide 95% acc / 20% flinch, 100% Screech/Metal Sound/Steel Wing/Frost Breath, Flash Fire persisting through Mega, Stalwart ignoring Substitute, Toxic Boost buffed to 2x, Dondozo losing Yawn & Fissure, moves targeting Commander Tatsugiri redirecting into Dondozo (and spread moves dealing 1x single-target damage to Dondozo), Terrakion gaining Head Smash, Porygon-Z gaining Volt Switch & Self-Destruct, and new learnsets).",
-+			'Regulation Set M-D (v1.3.0)',
-+			"Thể thức chính thức Pokémon Champions Regulation Set M-D (02/12/2026 – 03/03/2027): bổ sung 24 Pokémon mới (Heatran, Latias, Latios, bộ Regi, bộ Kiếm Thánh, Grumpig, Flygon, Zangoose, Seviper, Kecleon, Porygon-Z, Cryogonal, Battle Bond Greninja, Grafaiai, Flamigo, Dondozo, Tatsugiri), 4 Mega mới (Mega Heatran [Water Compaction], Mega Latias, Mega Latios, Mega Tatsugiri [Special Order]), 12 Item mới (Choice Band, Choice Specs, Assault Vest, Weakness Policy, Flame Orb, Toxic Orb, Adrenaline Orb, Mirror Herb + Đá Mega), cùng toàn bộ cập nhật cân bằng v1.3.0 (Rock Slide 95% chính xác / 20% choáng, Screech/Metal Sound/Steel Wing/Frost Breath 100%, Flash Fire giữ nguyên sau Mega, Stalwart xuyên Substitute, Toxic Boost tăng lên 2x, Dondozo mất Yawn & Fissure, chiêu nhắm vào Tatsugiri khi Commander sẽ chuyển hướng sang Dondozo (và chiêu đánh lan gây đủ 1x sát thương đơn mục tiêu lên Dondozo), Terrakion học được Head Smash, Porygon-Z học được Volt Switch & Self-Destruct, và bộ chiêu mới).",
-+		],
-+		[
 +			'archessengine',
 +			'ARChess Engine',
 +			"8x8 Pokémon Chess where capture attempts launch live 1v1 Showdown Singles duels. Bring 6 Pokémon mapped to Chess Roles (Slot 1 = King, Slot 2 = Queen, Slot 3 = Rook, Slot 4 = Bishop, Slot 5 = Knight, Slot 6 = Pawn). Scoring a Super-Effective or Critical Hit KO in a 1v1 duel grants a Little Z Galeforce bonus move on the board, and knocking out the enemy King wins the match.",
@@ -2655,16 +2439,16 @@ index ce18056..da15c37 100644
 +		[
 +			'kindredspirits',
 +			'Kindred Spirits',
-+			"When two canonical Kindred Spirit Pokémon are active together on your side (e.g., Glalie & Froslass, Toxtricity & Rillaboom/Noivern, Scizor & Kleavor, Hatterene & Grimmsnarl, Poliwrath & Politoed, Dragalge & Clawitzer, Gardevoir & Gallade, Oranguru & Passimian, Slowbro & Slowking, Applin evos, Pincurchin & Alolan Raichu, Polteageist & Sinistcha, Aromatisse & Slurpuff, Farfetch'd & Sirfetch'd, Sableye & Mawile, Elemental Monkeys, Eeveelutions, Plusle & Minun, Volbeat & Illumise, Electivire & Magmortar), they resonate for shared field buffs, stat boosts, or combined abilities.",
++			"When two canonical Kindred Spirit Pokémon are active together on your side (e.g., Glalie & Froslass, Toxtricity & Rillaboom/Noivern, Scizor & Kleavor, Hatterene & Grimmsnarl, Dragalge & Clawitzer, Gardevoir & Gallade, Oranguru & Passimian, Slowbro & Slowking, Applin evos, Pincurchin & Alolan Raichu, Polteageist & Sinistcha, Aromatisse & Slurpuff, Farfetch'd & Sirfetch'd, Sableye & Mawile, Elemental Monkeys, Eeveelutions, Plusle & Minun, Volbeat & Illumise, Electivire & Magmortar, Latias & Latios, Swords of Justice, Regis/Regigigas, Dondozo & Tatsugiri side-by-side, Porygon-Z & Rotom, Flygon & Garchomp), they resonate for shared field buffs, stat boosts, or combined abilities.",
 +			'Tri Kỷ Cộng Hưởng (Kindred Spirits)',
-+			"Khi 2 Pokémon có mối liên kết cốt truyện cùng đứng trên sân bên bạn (như Glalie & Froslass, Toxtricity & Rillaboom/Noivern, Scizor & Kleavor, Hatterene & Grimmsnarl, Poliwrath & Politoed, Dragalge & Clawitzer, Gardevoir & Gallade, Oranguru & Passimian, Slowbro & Slowking, bộ tiến hóa Applin, Pincurchin & Raichu-Alola, Polteageist & Sinistcha, Aromatisse & Slurpuff, Farfetch'd & Sirfetch'd, Sableye & Mawile, bộ Khỉ Nguyên Tố, Eeveelutions, Plusle & Minun, Volbeat & Illumise, Electivire & Magmortar), chúng cộng hưởng tạo hiệu ứng sân, tăng chỉ số hoặc chia sẻ Ability.",
++			"Khi 2 Pokémon có mối liên kết cốt truyện cùng đứng trên sân bên bạn (như Glalie & Froslass, Toxtricity & Rillaboom/Noivern, Scizor & Kleavor, Hatterene & Grimmsnarl, Dragalge & Clawitzer, Gardevoir & Gallade, Oranguru & Passimian, Slowbro & Slowking, bộ tiến hóa Applin, Pincurchin & Raichu-Alola, Polteageist & Sinistcha, Aromatisse & Slurpuff, Farfetch'd & Sirfetch'd, Sableye & Mawile, bộ Khỉ Nguyên Tố, Eeveelutions, Plusle & Minun, Volbeat & Illumise, Electivire & Magmortar, Latias & Latios, bộ Kiếm Thánh, bộ Regi/Regigigas, Dondozo & Tatsugiri đứng cạnh nhau, Porygon-Z & Rotom, Flygon & Garchomp), chúng cộng hưởng tạo hiệu ứng sân, tăng chỉ số hoặc chia sẻ Ability.",
 +		],
 +		[
 +			'naturalenemies',
 +			'Natural Enemies',
-+			"When canonical rivals face each other across the field (e.g., Tinkaton vs. Corviknight/Skarmory, Armarouge vs. Ceruledge, Garchomp vs. Salamence, Golisopod vs. Grapploct, Gengar vs. Clefable, Toxapex vs. Clawitzer/Araquanid/Corsola, Hawlucha vs. heavyweight Fighting-types, Heracross vs. Pinsir, Tyranitar vs. Hydreigon/Baxcalibur/Duraludon/Archaludon, Meowscarada vs. Incineroar, Rillaboom vs. Indeedee, Felines vs. Canines, Zangoose vs. Seviper, Heatmor vs. Durant), they trigger turf wars, duel locks, or rivalry stat adjustments.",
++			"When canonical rivals face each other across the field (e.g., Tinkaton vs. Corviknight/Skarmory, Armarouge vs. Ceruledge, Garchomp vs. Salamence, Golisopod vs. Grapploct, Gengar vs. Clefable, Toxapex vs. Clawitzer/Araquanid/Corsola, Hawlucha vs. heavyweight Fighting-types, Heracross vs. Pinsir, Tyranitar vs. Hydreigon/Baxcalibur/Duraludon/Archaludon, Meowscarada vs. Incineroar, Rillaboom vs. Indeedee, Felines vs. Canines, Zangoose vs. Seviper, Heatmor vs. Durant, Heatran vs. Camerupt, Regieleki vs. Regidrago, Flygon vs. Garchomp), they trigger turf wars, duel locks, or rivalry stat adjustments.",
 +			'Thiên Địch Đối Đầu (Natural Enemies)',
-+			"Khi các cặp kỳ phùng địch thủ chạm mặt nhau ở hai chiến tuyến (như Tinkaton vs. Corviknight/Skarmory, Armarouge vs. Ceruledge, Garchomp vs. Salamence, Golisopod vs. Grapploct, Gengar vs. Clefable, Toxapex vs. Clawitzer/Araquanid/Corsola, Hawlucha vs. hệ Fighting hạng nặng, Heracross vs. Pinsir, Tyranitar vs. Hydreigon/Baxcalibur/Duraludon/Archaludon, Meowscarada vs. Incineroar, Rillaboom vs. Indeedee, Mèo vs. Chó, Zangoose vs. Seviper, Heatmor vs. Durant), chúng kích hoạt hiệu ứng quyết đấu và biến đổi chỉ số.",
++			"Khi các cặp kỳ phùng địch thủ chạm mặt nhau ở hai chiến tuyến (như Tinkaton vs. Corviknight/Skarmory, Armarouge vs. Ceruledge, Garchomp vs. Salamence, Golisopod vs. Grapploct, Gengar vs. Clefable, Toxapex vs. Clawitzer/Araquanid/Corsola, Hawlucha vs. hệ Fighting hạng nặng, Heracross vs. Pinsir, Tyranitar vs. Hydreigon/Baxcalibur/Duraludon/Archaludon, Meowscarada vs. Incineroar, Rillaboom vs. Indeedee, Mèo vs. Chó, Zangoose vs. Seviper, Heatmor vs. Durant, Heatran vs. Camerupt, Regieleki vs. Regidrago, Flygon vs. Garchomp), chúng kích hoạt hiệu ứng quyết đấu và biến đổi chỉ số.",
 +		],
 +		[
 +			'confusionfriendlyfire',
@@ -2782,7 +2566,7 @@ index ce18056..da15c37 100644
  export interface RoomBattleOptions {
  	format: string;
  	/**
-@@ -482,6 +717,7 @@ export interface RoomBattleOptions {
+@@ -482,6 +710,7 @@ export interface RoomBattleOptions {
  	 */
  	players: RoomBattlePlayerOptions[];
  	delayedStart?: boolean | 'multi';
@@ -2790,7 +2574,7 @@ index ce18056..da15c37 100644
  	challengeType?: ChallengeType;
  	allowRenames?: boolean;
  	rated?: number | boolean | null;
-@@ -505,6 +741,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -505,6 +734,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  	override readonly title: string;
  	override readonly allowRenames: boolean;
  	readonly format: string;
@@ -2800,7 +2584,7 @@ index ce18056..da15c37 100644
  	/** Will exist even if the game is unrated, in case it's later forced to be rated */
  	readonly ladder: string;
  	readonly gameType: string | undefined;
-@@ -538,6 +777,8 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -538,6 +770,8 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  	score: number[] | null = null;
  	inputLog: string[] | null = null;
  	turn = 0;
@@ -2809,7 +2593,7 @@ index ce18056..da15c37 100644
  	rqid = 1;
  	requestCount = 0;
  	options: RoomBattleOptions;
-@@ -590,6 +831,27 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -590,6 +824,27 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			const p = options.players[i];
 +			if (i === 0 && (!this.room.parent || !(this.room.parent as any).bo3BanPickInitialized)) {
 +				if (this.room.parent) (this.room.parent as any).bo3BanPickInitialized = true;
@@ -2837,7 +2621,7 @@ index ce18056..da15c37 100644
  		}
  		if (options.inputLog) {
  			let scanIndex = 0;
-@@ -604,7 +866,17 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -604,7 +859,17 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			}
  		}
  		this.timer = new RoomBattleTimer(this);
@@ -2856,7 +2640,7 @@ index ce18056..da15c37 100644
  		this.start();
  	}
  
-@@ -706,6 +978,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -706,6 +971,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			Rooms.global.onCreateBattleRoom(users, this.room, { rated: this.rated });
  			this.started = true;
  			this.room.add(`|uhtmlchange|invites|`);
@@ -2864,7 +2648,7 @@ index ce18056..da15c37 100644
  		} else if (!this.started && this.invitesFull()) {
  			this.sendInviteForm(true);
  		}
-@@ -861,6 +1134,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -861,6 +1127,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			this.logData = null;
  		}
  		this.room.parent?.game?.onBattleWin?.(this.room, winnerid);
@@ -2872,7 +2656,7 @@ index ce18056..da15c37 100644
  		// If the room's replay was hidden, don't let users join after the game is over
  		if (this.room.hideReplay) {
  			this.room.settings.modjoin = '%';
-@@ -881,6 +1155,73 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -881,6 +1148,73 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			return this.room.uploadReplay(undefined, undefined, options);
  		}
  	}
@@ -2946,7 +2730,7 @@ index ce18056..da15c37 100644
  	async updateLadder(p1score: number, winnerid: ID) {
  		this.room.rated = 0;
  		const winner = Users.get(winnerid);
-@@ -1167,6 +1508,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -1167,6 +1501,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  		if (user) {
  			player.active = user.inRooms.has(this.roomid);
  			player.knownActive = true;
@@ -2956,7 +2740,7 @@ index ce18056..da15c37 100644
  			const options = {
  				name: player.name,
  				avatar: user.avatar,
-@@ -1226,11 +1570,18 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -1226,11 +1563,18 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  		if (!delayStart) {
  			Rooms.global.onCreateBattleRoom(users as User[], this.room, { rated: this.rated });
  			this.started = true;
@@ -3015,7 +2799,7 @@ index 6dc37c3..5fffa69 100644
  				const switchTable = side.active.map(pokemon => !!pokemon?.switchFlag);
  				if (switchTable.some(Boolean)) {
  					requests[i] = { forceSwitch: switchTable, side: side.getRequestData() };
-@@ -1577,6 +1577,464 @@ export class Battle {
+@@ -1577,6 +1577,561 @@ export class Battle {
  		return true;
  	}
  
@@ -3036,7 +2820,6 @@ index 6dc37c3..5fffa69 100644
 +		if (pair.has('toxtricity') && (pair.has('rillaboom') || pair.has('noivern'))) return 'ampedrhythm';
 +		if (pair.has('scizor') && pair.has('kleavor')) return 'twinmantis';
 +		if (pair.has('hatterene') && pair.has('grimmsnarl')) return 'faefolk';
-+		if (pair.has('poliwrath') && pair.has('politoed')) return 'pondsovereign';
 +		if (pair.has('dragalge') && pair.has('clawitzer')) return 'abyssalartillery';
 +		if (pair.has('gardevoir') && pair.has('gallade')) return 'chivalrousward';
 +		if (pair.has('oranguru') && pair.has('passimian')) return 'jungletactics';
@@ -3056,6 +2839,14 @@ index 6dc37c3..5fffa69 100644
 +		if (pair.has('plusle') && pair.has('minun')) return 'magneticcheer';
 +		if (pair.has('volbeat') && pair.has('illumise')) return 'fireflyserenade';
 +		if (pair.has('electivire') && pair.has('magmortar')) return 'twingenerators';
++		if (pair.has('latias') && pair.has('latios')) return 'eontwins';
++		const swords = ['cobalion', 'terrakion', 'virizion'];
++		if (swords.includes(a) && swords.includes(b)) return 'swordsofjustice';
++		const regis = ['regirock', 'regice', 'registeel', 'regigigas', 'regieleki', 'regidrago'];
++		if (regis.includes(a) && regis.includes(b)) return 'ancientgolems';
++		if (pair.has('dondozo') && pair.has('tatsugiri') && !pokemon.volatiles['commanding'] && !ally.volatiles['commanding']) return 'sushikitchen';
++		if (pair.has('porygonz') && pair.has('rotom')) return 'cyberoverclock';
++		if (pair.has('flygon') && pair.has('garchomp')) return 'miragedragons';
 +		return '';
 +	}
 +
@@ -3110,6 +2901,15 @@ index 6dc37c3..5fffa69 100644
 +			return me === 'heatmor' && foeIds.includes('durant');
 +		case 'coralgrudge_corsola':
 +			return (me === 'corsola' || me === 'cursola') && foeIds.some(id => id === 'toxapex' || id === 'mareanie');
++		case 'volcanicturfwar':
++			return (me === 'heatran' && foeIds.includes('camerupt')) ||
++				(me === 'camerupt' && foeIds.includes('heatran'));
++		case 'splitdecision':
++			return (me === 'regieleki' && foeIds.includes('regidrago')) ||
++				(me === 'regidrago' && foeIds.includes('regieleki'));
++		case 'desertrivalry':
++			return (me === 'flygon' && foeIds.includes('garchomp')) ||
++				(me === 'garchomp' && foeIds.includes('flygon'));
 +		}
 +		return false;
 +	}
@@ -3144,6 +2944,18 @@ index 6dc37c3..5fffa69 100644
 +			mult *= 1.3;
 +		} else if (kindred === 'twingenerators' && (move.type === 'Electric' || move.type === 'Fire')) {
 +			mult *= 1.3;
++} else if (kindred === 'eontwins' && (move.type === 'Dragon' || move.type === 'Psychic')) {
++			mult *= 1.2;
++		} else if (kindred === 'swordsofjustice' && (move.type === 'Fighting' || move.flags['slicing'])) {
++			mult *= 1.25;
++		} else if (kindred === 'ancientgolems' && attacker.hasType(move.type)) {
++			mult *= 1.2;
++		} else if (kindred === 'sushikitchen' && (move.type === 'Water' || move.type === 'Dragon')) {
++			mult *= 1.2;
++		} else if (kindred === 'cyberoverclock' && (move.type === 'Electric' || move.type === 'Normal')) {
++			mult *= 1.2;
++		} else if (kindred === 'miragedragons' && move.type === 'Ground') {
++			mult *= 1.2;
 +		}
 +		if (this.ruleTable.has('naturalenemies')) {
 +			if (this.hasEnemyEffect(attacker, 'apexaerial') && move.type === 'Dragon') {
@@ -3167,6 +2979,20 @@ index 6dc37c3..5fffa69 100644
 +			if (this.hasEnemyEffect(attacker, 'bloodfeud') &&
 +				((me === 'zangoose' && targetId === 'seviper') || (me === 'seviper' && targetId === 'zangoose'))) {
 +				mult *= 1.5;
++			}
++			if (this.hasEnemyEffect(attacker, 'volcanicturfwar') &&
++				(move.type === 'Fire' || move.type === 'Ground') &&
++				((me === 'heatran' && targetId === 'camerupt') || (me === 'camerupt' && targetId === 'heatran'))) {
++				mult *= 1.25;
++			}
++			if (this.hasEnemyEffect(attacker, 'splitdecision') &&
++				((me === 'regieleki' && targetId === 'regidrago') || (me === 'regidrago' && targetId === 'regieleki'))) {
++				mult *= 1.3;
++			}
++			if (this.hasEnemyEffect(attacker, 'desertrivalry') &&
++				(move.type === 'Ground' || move.type === 'Dragon') &&
++				((me === 'flygon' && targetId === 'garchomp') || (me === 'garchomp' && targetId === 'flygon'))) {
++				mult *= 1.25;
 +			}
 +		}
 +		return mult;
@@ -3217,9 +3043,6 @@ index 6dc37c3..5fffa69 100644
 +						break;
 +					case 'faefolk':
 +						this.add('-message', `Fae Folk Pact: ${a.name} and ${b.name} weave a wicked fairy pact!`);
-+						break;
-+					case 'pondsovereign':
-+						this.add('-message', `Pond Sovereign: ${a.name} and ${b.name} rule the rain-soaked pond!`);
 +						break;
 +					case 'abyssalartillery':
 +						this.add('-message', `Abyssal Artillery: ${a.name} and ${b.name} share Adaptability and Mega Launcher!`);
@@ -3287,6 +3110,45 @@ index 6dc37c3..5fffa69 100644
 +						break;
 +					case 'twingenerators':
 +						this.add('-message', `Twin Generators: ${a.name} and ${b.name} stoke their twin furnaces!`);
++						break;
++					case 'eontwins': {
++						this.add('-message', `Eon Twins: ${a.name} and ${b.name} share a Soul Dew telepathic link!`);
++						const latias = this.baseSpeciesId(a) === 'latias' ? a : b;
++						const latios = this.baseSpeciesId(a) === 'latios' ? a : b;
++						this.boost({ spd: 1 }, latias, latias);
++						this.boost({ spa: 1 }, latios, latios);
++						break;
++					}
++					case 'swordsofjustice':
++						this.add('-message', `Swords of Justice: ${a.name} and ${b.name} draw their sacred blades together!`);
++						this.boost({ atk: 1 }, a, a);
++						this.boost({ atk: 1 }, b, b);
++						break;
++					case 'ancientgolems': {
++						const gigas = this.baseSpeciesId(a) === 'regigigas' ? a : (this.baseSpeciesId(b) === 'regigigas' ? b : null);
++						if (gigas) {
++							const partner = gigas === a ? b : a;
++							this.add('-message', `Ancient Golems: ${partner.name} awakens ${gigas.name} from Slow Start!`);
++							if (gigas.volatiles['slowstart']) gigas.removeVolatile('slowstart');
++							this.boost({ def: 1, spd: 1 }, partner, partner);
++						} else {
++							this.add('-message', `Ancient Golems: ${a.name} and ${b.name}'s ancient cores resonate in unison!`);
++							this.boost({ def: 1, spd: 1 }, a, a);
++							this.boost({ def: 1, spd: 1 }, b, b);
++						}
++						break;
++					}
++					case 'sushikitchen':
++						this.add('-message', `Sushi Kitchen: ${a.name} and ${b.name} team up side-by-side!`);
++						break;
++					case 'cyberoverclock':
++						this.add('-message', `Cyber Overclock: ${a.name} and ${b.name} overclock their circuits!`);
++						this.boost({ spe: 1 }, a, a);
++						this.boost({ spe: 1 }, b, b);
++						break;
++					case 'miragedragons':
++						this.add('-message', `Mirage Dragons: ${a.name} and ${b.name} whip up a desert sandstorm!`);
++						this.field.setWeather('sandstorm');
 +						break;
 +					}
 +				}
@@ -3433,6 +3295,25 @@ index 6dc37c3..5fffa69 100644
 +							this.boost({ spa: 1 }, a, a);
 +						}
 +					}
++					if (idA === 'heatran' && idB === 'camerupt') {
++						if (markPair('volcanicturfwar')) {
++							this.add('-message', `Volcanic Turf War: ${a.name} and ${b.name} erupt, scorching the battlefield with sunlight!`);
++							this.field.setWeather('sunnyday');
++						}
++					}
++					if (idA === 'regieleki' && idB === 'regidrago') {
++						if (markPair('splitdecision')) {
++							this.add('-message', `Split-Decision Duel: ${a.name} and ${b.name} surge with ancient power!`);
++							this.boost({ atk: 1, spa: 1 }, a, a);
++							this.boost({ atk: 1, spa: 1 }, b, b);
++						}
++					}
++					if (idA === 'flygon' && idB === 'garchomp') {
++						if (markPair('desertrivalry')) {
++							this.add('-message', `Desert Rivalry: ${a.name} refuses to be overshadowed by ${b.name}!`);
++							this.boost({ atk: 1, spa: 1, spe: 1 }, a, a);
++						}
++					}
 +				}
 +			}
 +		}
@@ -3480,7 +3361,7 @@ index 6dc37c3..5fffa69 100644
  	canSwitch(side: Side) {
  		return this.possibleSwitches(side).length;
  	}
-@@ -1587,7 +2045,8 @@ export class Battle {
+@@ -1587,7 +2142,8 @@ export class Battle {
  	}
  
  	private possibleSwitches(side: Side) {
@@ -3490,7 +3371,7 @@ index 6dc37c3..5fffa69 100644
  
  		// should only be relevant for Gen 3
  		const queuedSwitchIns = this.queue.getSwitches(side).map(action => action.target);
-@@ -1599,6 +2058,10 @@ export class Battle {
+@@ -1599,6 +2155,10 @@ export class Battle {
  				canSwitchIn.push(pokemon);
  			}
  		}
@@ -3501,7 +3382,7 @@ index 6dc37c3..5fffa69 100644
  		return canSwitchIn;
  	}
  
-@@ -2813,14 +3276,18 @@ export class Battle {
+@@ -2813,14 +3373,18 @@ export class Battle {
 +			this.updateKindredAndEnemies();
  			return;
  		case 'instaswitch':
@@ -3522,7 +3403,7 @@ index 6dc37c3..5fffa69 100644
  				this.queue.addChoice({
  					choice: 'instaswitch',
  					pokemon: action.target,
-@@ -3107,6 +3574,24 @@ export class Battle {
+@@ -3107,6 +3671,24 @@ export class Battle {
  			}
  		}
  
@@ -3547,7 +3428,7 @@ index 6dc37c3..5fffa69 100644
  		side.clearChoice();
  
  		if (updated) side.emitRequest(side.activeRequest!, true);
-@@ -3287,6 +3772,10 @@ export class Battle {
+@@ -3287,6 +3869,10 @@ export class Battle {
  		const slotNum = parseInt(slot[1]) - 1;
  		if (!this.sides[slotNum]) {
  			// create player
@@ -4210,138 +4091,6 @@ index 5e8071c..9bc3ad1 100644
  	getChoiceIndex(isPass?: boolean) {
  		let index = this.choice.actions.length;
  
-diff --git a/data/mods/championsmd/scripts.ts b/data/mods/championsmd/scripts.ts
-new file mode 100644
---- /dev/null
-+++ b/data/mods/championsmd/scripts.ts
-@@ -0,0 +1,25 @@
-+export const Scripts: ModdedBattleScriptsData = {
-+	inherit: 'champions',
-+	init() {
-+		for (const id in this.data.Pokedex) {
-+			if (id === 'heatranmega') {
-+				this.modData('Pokedex', id).abilities = { 0: 'Water Compaction' };
-+			} else if (id.startsWith('tatsugiri') && id.includes('mega')) {
-+				this.modData('Pokedex', id).abilities = { 0: 'Special Order' };
-+			}
-+		}
-+		const greninjite = this.data.Items['greninjite'];
-+		if (greninjite) {
-+			const modItem = this.modData('Items', 'greninjite');
-+			if (modItem.megaStone && typeof modItem.megaStone === 'object') {
-+				modItem.megaStone = {
-+					...modItem.megaStone,
-+					'Greninja-Bond': modItem.megaStone['Greninja'] || 'Greninja-Mega',
-+				};
-+			}
-+			if (Array.isArray(modItem.itemUser) && !modItem.itemUser.includes('Greninja-Bond')) {
-+				modItem.itemUser = [...modItem.itemUser, 'Greninja-Bond'];
-+			}
-+		}
-+	},
-+};
-diff --git a/data/mods/championsmd/moves.ts b/data/mods/championsmd/moves.ts
-new file mode 100644
---- /dev/null
-+++ b/data/mods/championsmd/moves.ts
-@@ -0,0 +1,36 @@
-+export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
-+	rockslide: {
-+		inherit: true,
-+		accuracy: 95,
-+		secondary: {
-+			chance: 20,
-+			volatileStatus: 'flinch',
-+		},
-+		desc: "Has a 20% chance to make the target flinch.",
-+		shortDesc: "20% chance to make the foe(s) flinch.",
-+	},
-+	screech: {
-+		inherit: true,
-+		accuracy: 100,
-+		desc: "Lowers the target's Defense by 2 stages. (100% accuracy in Champions v1.3.0.)",
-+		shortDesc: "Lowers the target's Defense by 2.",
-+	},
-+	metalsound: {
-+		inherit: true,
-+		accuracy: 100,
-+		desc: "Lowers the target's Special Defense by 2 stages. (100% accuracy in Champions v1.3.0.)",
-+		shortDesc: "Lowers the target's Sp. Def by 2.",
-+	},
-+	steelwing: {
-+		inherit: true,
-+		accuracy: 100,
-+		desc: "Has a 10% chance to raise the user's Defense by 1 stage. (100% accuracy in Champions v1.3.0.)",
-+		shortDesc: "10% chance to raise the user's Defense by 1.",
-+	},
-+	frostbreath: {
-+		inherit: true,
-+		accuracy: 100,
-+		desc: "This move is always a critical hit unless the target is under the effect of Lucky Chant or has the Battle Armor or Shell Armor Abilities. (100% accuracy in Champions v1.3.0.)",
-+		shortDesc: "Always results in a critical hit.",
-+	},
-+};
-diff --git a/data/mods/championsmd/abilities.ts b/data/mods/championsmd/abilities.ts
-new file mode 100644
---- /dev/null
-+++ b/data/mods/championsmd/abilities.ts
-@@ -0,0 +1,56 @@
-+export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTable = {
-+	specialorder: {
-+		name: "Special Order",
-+		onStart(pokemon) {
-+			this.boost({ spa: 1 }, pokemon);
-+		},
-+		flags: {},
-+		rating: 4,
-+		num: 311,
-+		desc: "On switch-in, this Pokemon's Special Attack is raised by 1 stage.",
-+		shortDesc: "On switch-in, this Pokemon's Sp. Atk is raised by 1 stage.",
-+	},
-+	stalwart: {
-+		inherit: true,
-+		onModifyMove(move) {
-+			move.tracksTarget = true;
-+			move.infiltrates = true;
-+		},
-+		desc: "This Pokemon's moves cannot be redirected to a different target by any effect and ignore the effects of targets' Substitutes.",
-+		shortDesc: "Moves cannot be redirected and ignore Substitute.",
-+	},
-+	flashfire: {
-+		inherit: true,
-+		onTryHit(target, source, move) {
-+			if (target !== source && move.type === 'Fire') {
-+				move.accuracy = true;
-+				if (!target.addVolatile('flashfire')) {
-+					this.add('-immune', target, '[from] ability: Flash Fire');
-+				}
-+				(target.m as any).hadFlashFire = true;
-+				return null;
-+			}
-+		},
-+		onEnd(pokemon) {
-+			if (pokemon.species.isMega) return;
-+			pokemon.removeVolatile('flashfire');
-+		},
-+		desc: "This Pokemon is immune to Fire-type moves and gains the Fire Boost status (1.5x offensive stat on Fire moves) when hit by one. The Fire Boost status persists even if this Pokemon Mega Evolves.",
-+		shortDesc: "Immune to Fire; Fire moves boosted 1.5x (persists through Mega Evolution).",
-+	},
-+	toxicboost: {
-+		inherit: true,
-+		onBasePower(basePower, attacker, defender, move) {
-+			if ((attacker.status === 'psn' || attacker.status === 'tox') && move.category === 'Physical') {
-+				return this.chainModify(2);
-+			}
-+		},
-+		desc: "While this Pokemon is poisoned or badly poisoned, the power of its physical attacks is doubled (2x in Champions v1.3.0).",
-+		shortDesc: "While poisoned, this Pokemon's physical attacks have 2x power.",
-+	},
-+	commander: {
-+		inherit: true,
-+		desc: "If this Pokemon is a Tatsugiri and a Dondozo is an active ally, this Pokemon goes into the Dondozo's mouth. The Dondozo has its Attack, Defense, Special Attack, Special Defense, and Speed raised by 2 stages. During the effect, the Dondozo cannot be switched out, this Pokemon cannot select an action, single-target moves aimed at this Pokemon redirect into the Dondozo, and opposing spread moves deal full single-target damage to the Dondozo (Champions v1.3.0).",
-+		shortDesc: "Enters ally Dondozo's mouth (+2 all stats); moves redirect and spread moves deal 1x damage to Dondozo.",
-+	},
-+};
 VGC_PATCH_EOF
 # Windows line endings would break the patch; remove them.
 tr -d '\r' <"$PATCH_FILE" >"$PATCH_FILE.lf"
@@ -4351,21 +4100,22 @@ if [ ! -d pokemon-showdown ]; then
   git clone https://github.com/smogon/pokemon-showdown.git
 fi
 cd pokemon-showdown
-git checkout -q "$COMMIT"
-# Discard any earlier version of our changes so the latest patch always applies cleanly.
-git reset -q --hard "$COMMIT"
+git fetch -q origin master
+git checkout -q -B master origin/master
+# Discard any earlier version of our changes so the latest patch always applies cleanly on upstream master (with built-in Reg M-D).
+git reset -q --hard origin/master
 git clean -fd -q
 rm -rf pokemon-showdown-backend regmcf-gateway.js .client-cache .regmcf_web_cache config/archess* data/archess* server/chat-plugins/archess*
 
 echo "[3/5] Applying the custom format and rules..."
-if ! git apply "$PATCH_FILE.lf"; then
+if ! git apply --3way "$PATCH_FILE.lf"; then
   echo "ERROR: could not apply the patch. Delete the pokemon-showdown folder (rm -rf pokemon-showdown) and run ./setup.sh again." >&2
   exit 1
 fi
-for rule in "Shared Ally Team" "Shared Bench" "Confusion Friendly Fire" "Infatuation Friendly Fire" "Ally Switch Trade" "Team Healing" "One Mega Per Team" "Partner Item Pass" "Mutual Sacrifice" "Ban Pick" "Kindred Spirits" "Natural Enemies" "Inverse Battle" "Champions Triples" "Reg M-CF" "VGChess" "Reg M-D" "RBY VGC" "GSC VGC" "ARChess Engine" "Overhead Pain" "Telepathy Insight" "Multi Bo3 Series" "VGC Blitz Timer" "No Chat"; do
+for rule in "Shared Ally Team" "Shared Bench" "Confusion Friendly Fire" "Infatuation Friendly Fire" "Ally Switch Trade" "Team Healing" "One Mega Per Team" "Partner Item Pass" "Mutual Sacrifice" "Ban Pick" "Kindred Spirits" "Natural Enemies" "Inverse Battle" "Champions Triples" "Reg M-DF" "VGChess" "RBY VGC" "GSC VGC" "ARChess Engine" "Overhead Pain" "Telepathy Insight" "Multi Bo3 Series" "VGC Blitz Timer" "No Chat"; do
   grep -q "name: '$rule'" data/rulesets.ts || { echo "ERROR: rule '$rule' missing after patching." >&2; exit 1; }
 done
-echo "OK: custom rules installed (Shared Ally Team, Shared Bench, Confusion Friendly Fire, Infatuation Friendly Fire, Ally Switch Trade, Team Healing, One Mega Per Team, Partner Item Pass, Mutual Sacrifice, Ban Pick, Kindred Spirits, Natural Enemies, Inverse Battle, Champions Triples, Reg M-CF, VGChess, Reg M-D, RBY VGC, GSC VGC, ARChess Engine, Overhead Pain, Telepathy Insight, Multi Bo3 Series, VGC Blitz Timer, No Chat)."
+echo "OK: custom rules installed (Shared Ally Team, Shared Bench, Confusion Friendly Fire, Infatuation Friendly Fire, Ally Switch Trade, Team Healing, One Mega Per Team, Partner Item Pass, Mutual Sacrifice, Ban Pick, Kindred Spirits, Natural Enemies, Inverse Battle, Champions Triples, Reg M-DF, VGChess, RBY VGC, GSC VGC, ARChess Engine, Overhead Pain, Telepathy Insight, Multi Bo3 Series, VGC Blitz Timer, No Chat)."
 
 echo "[4/5] Installing dependencies (this takes a few minutes)..."
 npm install
