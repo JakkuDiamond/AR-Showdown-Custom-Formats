@@ -4100,9 +4100,11 @@ if [ ! -d pokemon-showdown ]; then
   git clone https://github.com/smogon/pokemon-showdown.git
 fi
 cd pokemon-showdown
+# Discard any earlier version of our changes BEFORE switching branches so checkout never aborts.
+git reset -q --hard
+git clean -fd -q
 git fetch -q origin master
-git checkout -q -B master origin/master
-# Discard any earlier version of our changes so the latest patch always applies cleanly on upstream master (with built-in Reg M-D).
+git checkout -q -f -B master origin/master
 git reset -q --hard origin/master
 git clean -fd -q
 rm -rf pokemon-showdown-backend regmcf-gateway.js .client-cache .regmcf_web_cache config/archess* data/archess* server/chat-plugins/archess*
