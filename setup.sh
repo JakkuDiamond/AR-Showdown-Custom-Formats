@@ -3,7 +3,7 @@
 # The patch is built into this file, so nothing else needs to be copied. Requires: git, Node.js >= 22.18, npm.
 set -euo pipefail
 COMMIT=d601443456c795f77c6e4f2b5b459167f2b10a3c   # Showdown version this was tested against
-PATCH_VERSION=039f309a
+PATCH_VERSION=0fb0160c
 
 echo "[1/5] setup.sh patch version $PATCH_VERSION"
 PATCH_FILE="$(mktemp)"
@@ -12,7 +12,7 @@ diff --git a/config/formats.ts b/config/formats.ts
 index 9a65139..79701cb 100644
 --- a/config/formats.ts
 +++ b/config/formats.ts
-@@ -18,6 +18,153 @@ The column value will be ignored for repeat sections.
+@@ -18,6 +18,170 @@ The column value will be ignored for repeat sections.
  */
  
  export const Formats: import('../sim/dex-formats').FormatList = [
@@ -125,6 +125,23 @@ index 9a65139..79701cb 100644
 +		mod: 'champions',
 +		gameType: 'doubles',
 +		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!Open Team Sheets', 'Force Open Team Sheets', 'VGChess', 'Best of = 3'],
++	},
++	{
++		name: "[Gen 9 Champions] Roster Ranch Draft",
++		desc: `6-round blind Roster Ranch Draft into standard VGC Reg M-D (Bring 6, Pick 4, Closed Team Sheets, no Bo3): each player views 6 generated 10-Pokémon Reg M-D rosters in order (60 seconds mandatory per roster; auto-picks randomly on timeout), drafting 1 Pokémon per roster for a 6-Pokémon team. Picks stay hidden until both players finish and enter Team Preview.`,
++		mod: 'champions',
++		gameType: 'doubles',
++		team: 'randomRRR',
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!Open Team Sheets', 'Roster Ranch Draft'],
++	},
++	{
++		name: "[Gen 9 Champions] Roster Ranch Draft Battle",
++		desc: `Internal VGC Reg M-D battle room launched automatically after both players complete their 6-round Roster Ranch Draft (Bring 6, Pick 4, Closed Team Sheets).`,
++		mod: 'champions',
++		gameType: 'doubles',
++		searchShow: false,
++		challengeShow: false,
++		ruleset: ['[Gen 9 Champions] VGC 2026 Reg M-D', '!Open Team Sheets'],
 +	},
 +	{
 +		name: "[Gen 1] VGC",
@@ -564,7 +581,7 @@ diff --git a/data/rulesets.ts b/data/rulesets.ts
 index 5103c04..76f3d0c 100644
 --- a/data/rulesets.ts
 +++ b/data/rulesets.ts
-@@ -775,6 +775,1513 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -775,6 +775,1518 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timer Add Per Turn = 5', 'Timer Max Per Turn = 15', 'Timer Max First Turn = 40',
  		],
  	},
@@ -1139,6 +1156,11 @@ index 5103c04..76f3d0c 100644
 +				}
 +			}
 +		},
++	},
++	rosterranchdraft: {
++		effectType: 'Rule',
++		name: 'Roster Ranch Draft',
++		desc: "6-round blind Roster Ranch Draft (60s per roster, auto-pick on timeout) into standard VGC Reg M-D (Bring 6, Pick 4, Closed Team Sheets, no Bo3)",
 +	},
 +	rbyvgc: {
 +		effectType: 'Rule',
@@ -2078,7 +2100,7 @@ index 5103c04..76f3d0c 100644
  	vgctimer: {
  		effectType: 'Rule',
  		name: 'VGC Timer',
-@@ -785,6 +2292,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
+@@ -785,6 +2297,19 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
  			'Timeout Auto Choose', 'DC Timer Bank',
  		],
  	},
@@ -2130,7 +2152,7 @@ index 6e9f0ae..abd0205 100644
  		}
  
  		const fromUser = Ladders.challenges.accept(this);
-@@ -1392,6 +1398,146 @@ export const commands: Chat.ChatCommands = {
+@@ -1392,6 +1398,168 @@ export const commands: Chat.ChatCommands = {
  		`/kickinactive - Activates the inactive timer, if the game supports it.`,
  	],
  
@@ -2273,11 +2295,33 @@ index 6e9f0ae..abd0205 100644
 +			);
 +		},
 +	},
++	rrdpick(target, room, user) {
++		room = this.requireRoom();
++		const battle = room.battle;
++		if (!battle || !(battle as any).handleRRDPick) {
++			throw new Chat.ErrorMessage(`There is no active Roster Ranch Draft in this room.`);
++		}
++		const parts = target.trim().split(/\s+/);
++		const round = parseInt(parts[0], 10);
++		const idx = parseInt(parts[1], 10);
++		if (isNaN(round) || isNaN(idx)) {
++			throw new Chat.ErrorMessage(`Usage: /rrdpick <round> <slot>`);
++		}
++		(battle as any).handleRRDPick(user, round, idx);
++	},
++	rrdraft(target, room, user) {
++		room = this.requireRoom();
++		const battle = room.battle;
++		if (!battle || !(battle as any).resendRRDPanel) {
++			throw new Chat.ErrorMessage(`There is no active Roster Ranch Draft in this room.`);
++		}
++		(battle as any).resendRRDPanel(user);
++	},
 +
  	timer(target, room, user) {
  		target = toID(target);
  		room = this.requireRoom();
-@@ -1409,6 +1555,15 @@ export const commands: Chat.ChatCommands = {
+@@ -1409,6 +1577,15 @@ export const commands: Chat.ChatCommands = {
  			const requester = [...timer.timerRequesters].join(', ');
  			return this.sendReply(this.TL`The game timer is ON (requested by ${requester})`);
  		}
@@ -2331,7 +2375,7 @@ index ce18056..da15c37 100644
  import { BattleStream } from "../sim/battle-stream";
  import { RoomGamePlayer, RoomGame } from "./room-game";
  import * as ConfigLoader from './config-loader';
-@@ -470,6 +470,234 @@ export interface RoomBattlePlayerOptions {
+@@ -470,6 +470,241 @@ export interface RoomBattlePlayerOptions {
  	hidden?: boolean;
  }
  
@@ -2428,6 +2472,13 @@ index ce18056..da15c37 100644
 +			"Standard VGC rules for Generation 2 (GSC) 2v2 Doubles with vanilla GSC mechanics: Closed Team Sheets, Bring 6, Pick 4 at Level 50, Species Clause, Item Clause = 1, VGC Timer, and no Restricted or Mythical Pokémon (Mewtwo, Mew, Lugia, Ho-Oh, and Celebi banned).",
 +			'Gen 2 (GSC) VGC',
 +			"Luật VGC Đấu Đôi 2v2 tiêu chuẩn cho Thế hệ 2 (GSC) giữ nguyên cơ chế GSC gốc: Closed Team Sheets (ẩn đội hình), Mang 6 Chọn 4 ở Cấp 50, Species Clause, Item Clause = 1 (không trùng vật phẩm), đồng hồ VGC, cấm Mewtwo, Mew, Lugia, Ho-Oh và Celebi.",
++		],
++		[
++			'rosterranchdraft',
++			'Roster Ranch Draft',
++			"6-round blind Roster Ranch Draft: each player views 6 freshly generated 10-Pokémon Reg M-D rosters in order (each guaranteed 1–2 fixed Special Pokémon) with a mandatory 60-second timer per roster. Pick 1 Pokémon per roster (or one is chosen randomly on timeout) to build a 6-Pokémon team; picks remain hidden until both players finish and enter standard VGC Team Preview (Bring 6, Pick 4, Closed Team Sheets).",
++			'Draft Trại Đội Hình (Roster Ranch Draft)',
++			"Draft kín 6 vòng: mỗi người chơi lần lượt xem 6 đội hình Roster Ranch Reg M-D (mỗi đội hình 10 Pokémon, luôn có 1–2 Pokémon Đặc Biệt cố định) với giới hạn bắt buộc 60 giây mỗi vòng. Chọn 1 Pokémon mỗi vòng (hết giờ hệ thống tự chọn ngẫu nhiên) để tạo đội 6 Pokémon; đối thủ chỉ thấy đội hình của bạn khi cả hai vào Team Preview VGC (Mang 6 Chọn 4, Closed Team List).",
 +		],
 +		[
 +			'archessengine',
@@ -2566,7 +2617,7 @@ index ce18056..da15c37 100644
  export interface RoomBattleOptions {
  	format: string;
  	/**
-@@ -482,6 +710,7 @@ export interface RoomBattleOptions {
+@@ -482,6 +717,7 @@ export interface RoomBattleOptions {
  	 */
  	players: RoomBattlePlayerOptions[];
  	delayedStart?: boolean | 'multi';
@@ -2574,7 +2625,7 @@ index ce18056..da15c37 100644
  	challengeType?: ChallengeType;
  	allowRenames?: boolean;
  	rated?: number | boolean | null;
-@@ -505,6 +734,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -505,6 +741,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  	override readonly title: string;
  	override readonly allowRenames: boolean;
  	readonly format: string;
@@ -2584,7 +2635,7 @@ index ce18056..da15c37 100644
  	/** Will exist even if the game is unrated, in case it's later forced to be rated */
  	readonly ladder: string;
  	readonly gameType: string | undefined;
-@@ -538,6 +770,8 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -538,6 +777,8 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  	score: number[] | null = null;
  	inputLog: string[] | null = null;
  	turn = 0;
@@ -2593,7 +2644,7 @@ index ce18056..da15c37 100644
  	rqid = 1;
  	requestCount = 0;
  	options: RoomBattleOptions;
-@@ -590,6 +824,27 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -590,6 +831,27 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			const p = options.players[i];
 +			if (i === 0 && (!this.room.parent || !(this.room.parent as any).bo3BanPickInitialized)) {
 +				if (this.room.parent) (this.room.parent as any).bo3BanPickInitialized = true;
@@ -2621,7 +2672,7 @@ index ce18056..da15c37 100644
  		}
  		if (options.inputLog) {
  			let scanIndex = 0;
-@@ -604,7 +859,17 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -604,7 +866,21 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			}
  		}
  		this.timer = new RoomBattleTimer(this);
@@ -2637,10 +2688,14 @@ index ce18056..da15c37 100644
 +			this.requestCount = 0;
 +			return origUndo(user, '');
 +		};
++		if (Dex.formats.getRuleTable(Dex.formats.get(this.format)).has('rosterranchdraft')) {
++			this.startRosterRanchDraft();
++			return;
++		}
  		this.start();
  	}
  
-@@ -706,6 +971,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -706,6 +982,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			Rooms.global.onCreateBattleRoom(users, this.room, { rated: this.rated });
  			this.started = true;
  			this.room.add(`|uhtmlchange|invites|`);
@@ -2648,7 +2703,7 @@ index ce18056..da15c37 100644
  		} else if (!this.started && this.invitesFull()) {
  			this.sendInviteForm(true);
  		}
-@@ -861,6 +1127,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -861,6 +1138,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			this.logData = null;
  		}
  		this.room.parent?.game?.onBattleWin?.(this.room, winnerid);
@@ -2656,7 +2711,7 @@ index ce18056..da15c37 100644
  		// If the room's replay was hidden, don't let users join after the game is over
  		if (this.room.hideReplay) {
  			this.room.settings.modjoin = '%';
-@@ -881,6 +1148,73 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -881,6 +1159,73 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  			return this.room.uploadReplay(undefined, undefined, options);
  		}
  	}
@@ -2730,7 +2785,7 @@ index ce18056..da15c37 100644
  	async updateLadder(p1score: number, winnerid: ID) {
  		this.room.rated = 0;
  		const winner = Users.get(winnerid);
-@@ -1167,6 +1501,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -1167,6 +1512,9 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  		if (user) {
  			player.active = user.inRooms.has(this.roomid);
  			player.knownActive = true;
@@ -2740,7 +2795,7 @@ index ce18056..da15c37 100644
  			const options = {
  				name: player.name,
  				avatar: user.avatar,
-@@ -1226,11 +1563,18 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
+@@ -1226,11 +1574,240 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
  		if (!delayStart) {
  			Rooms.global.onCreateBattleRoom(users as User[], this.room, { rated: this.rated });
  			this.started = true;
@@ -2754,6 +2809,228 @@ index ce18056..da15c37 100644
 +	postRulesCard() {
 +		const html = rulesCardHtml(this.format, true);
 +		if (html) this.room.add(`|uhtml|rulescard|${html}`).update();
++	}
++
++	rrdPlayers?: {
++		userid: ID;
++		name: string;
++		round: number;
++		picked: PokemonSet[];
++		pickedBase: Set<string>;
++		currentRoster: PokemonSet[];
++		deadline: number;
++		timer: NodeJS.Timeout | null;
++		done: boolean;
++	}[];
++	rrdFinished?: boolean;
++
++	generateRRDRoster(excludeBase: Set<string>): PokemonSet[] {
++		const dex = Dex.forFormat('gen9championsrosterranchrumble');
++		const out: PokemonSet[] = [];
++		const used = new Set<string>(excludeBase);
++		for (let attempt = 0; attempt < 8 && out.length < 10; attempt++) {
++			const generated = Teams.generate('gen9championsrosterranchrumble');
++			for (const set of generated) {
++				const sp = dex.species.get(set.species);
++				const baseId = toID(sp.baseSpecies || sp.name);
++				if (used.has(baseId)) continue;
++				used.add(baseId);
++				out.push(set);
++				if (out.length >= 10) break;
++			}
++		}
++		return out;
++	}
++
++	startRosterRanchDraft() {
++		this.started = true;
++		this.rrdFinished = false;
++		this.postRulesCard();
++		this.room.add(
++			`|html|<div class="broadcast-blue"><strong>🎯 Roster Ranch Draft has started!</strong><br />` +
++			`Both players are drafting <strong>6 Pokémon</strong> across 6 consecutive 10-Pokémon Reg M-D rosters (<strong>60 seconds</strong> mandatory per roster). ` +
++			`Picks are completely hidden until both players finish and enter VGC Team Preview (Bring 6, Pick 4, Closed Team Sheets). ` +
++			`Use <code>/rrdraft</code> if you need to re-open your draft card.</div>`
++		).update();
++		this.rrdPlayers = [0, 1].map(i => ({
++			userid: this.knownPlayerIds[i] || this.players[i]?.id || ('' as ID),
++			name: this.knownPlayerNames[i] || this.players[i]?.name || `Player ${i + 1}`,
++			round: 0,
++			picked: [],
++			pickedBase: new Set<string>(),
++			currentRoster: [],
++			deadline: 0,
++			timer: null,
++			done: false,
++		}));
++		this.advanceRRDRound(0);
++		this.advanceRRDRound(1);
++	}
++
++	advanceRRDRound(playerIdx: number) {
++		if (!this.rrdPlayers || this.rrdFinished) return;
++		const st = this.rrdPlayers[playerIdx];
++		if (!st || st.done) return;
++		if (st.timer) {
++			clearTimeout(st.timer);
++			st.timer = null;
++		}
++		st.round += 1;
++		if (st.round > 6 || st.picked.length >= 6) {
++			st.done = true;
++			st.currentRoster = [];
++			this.sendRRDPanel(playerIdx);
++			this.room.add(`|html|<div class="infobox"><strong>${Utils.escapeHTML(st.name)}</strong> finished drafting their 6 Pokémon!</div>`).update();
++			if (this.rrdPlayers.every(p => p.done)) {
++				this.finishRosterRanchDraft();
++			}
++			return;
++		}
++		st.currentRoster = this.generateRRDRoster(st.pickedBase);
++		st.deadline = Date.now() + 60000;
++		const roundNum = st.round;
++		st.timer = setTimeout(() => {
++			if (!this.rrdPlayers || this.rrdFinished) return;
++			const cur = this.rrdPlayers[playerIdx];
++			if (!cur || cur.done || cur.round !== roundNum || !cur.currentRoster.length) return;
++			const randIdx = Math.floor(Math.random() * cur.currentRoster.length);
++			const chosen = cur.currentRoster[randIdx];
++			const u = Users.get(cur.userid);
++			if (u) {
++				u.sendTo(this.room, `|html|<div class="broadcast-red">⏱️ Time's up for Round ${roundNum}! Randomly drafted <strong>${Utils.escapeHTML(chosen.species)}</strong>.</div>`);
++			}
++			this.lockRRDPick(playerIdx, randIdx);
++		}, 60000);
++		this.sendRRDPanel(playerIdx);
++	}
++
++	lockRRDPick(playerIdx: number, idx: number) {
++		if (!this.rrdPlayers || this.rrdFinished) return;
++		const st = this.rrdPlayers[playerIdx];
++		if (!st || st.done || idx < 0 || idx >= st.currentRoster.length) return;
++		if (st.timer) {
++			clearTimeout(st.timer);
++			st.timer = null;
++		}
++		const chosen = st.currentRoster[idx];
++		const sp = Dex.species.get(chosen.species);
++		st.picked.push(chosen);
++		st.pickedBase.add(toID(sp.baseSpecies || sp.name));
++		this.advanceRRDRound(playerIdx);
++	}
++
++	handleRRDPick(user: User, round: number, idx: number) {
++		if (!this.rrdPlayers || this.rrdFinished) {
++			throw new Chat.ErrorMessage(`The Roster Ranch Draft is already complete.`);
++		}
++		const playerIdx = this.rrdPlayers.findIndex(p => p.userid === user.id);
++		if (playerIdx < 0) {
++			throw new Chat.ErrorMessage(`Only the two players in this draft can pick Pokémon.`);
++		}
++		const st = this.rrdPlayers[playerIdx];
++		if (st.done) {
++			throw new Chat.ErrorMessage(`You have already drafted all 6 Pokémon.`);
++		}
++		if (round !== st.round) {
++			throw new Chat.ErrorMessage(`That roster is from an earlier round. Please pick from Round ${st.round}.`);
++		}
++		if (idx < 0 || idx >= st.currentRoster.length) {
++			throw new Chat.ErrorMessage(`Invalid Pokémon slot.`);
++		}
++		this.lockRRDPick(playerIdx, idx);
++	}
++
++	resendRRDPanel(user: User) {
++		if (!this.rrdPlayers) return;
++		const playerIdx = this.rrdPlayers.findIndex(p => p.userid === user.id);
++		if (playerIdx < 0) {
++			throw new Chat.ErrorMessage(`Only the two players in this draft have a draft panel.`);
++		}
++		this.sendRRDPanel(playerIdx);
++	}
++
++	sendRRDPanel(playerIdx: number) {
++		if (!this.rrdPlayers) return;
++		const st = this.rrdPlayers[playerIdx];
++		const user = Users.get(st.userid);
++		if (!user) return;
++		const specialIds = new Set([
++			'regirock', 'regice', 'registeel', 'latias', 'latios', 'heatran', 'regigigas',
++			'cobalion', 'terrakion', 'virizion', 'regieleki', 'regidrago', 'greninjabond',
++		]);
++		const pickedList = st.picked.length
++			? st.picked.map((s, i) => `${i + 1}. <strong>${Utils.escapeHTML(s.species)}</strong> (${Utils.escapeHTML(s.ability || '')}, ${Utils.escapeHTML(s.nature || '')})`).join(' &bull; ')
++			: '<em>None yet</em>';
++		if (st.done) {
++			const doneHtml =
++				`<div class="infobox" style="border-left:4px solid #2e7d32;padding:8px 10px">` +
++				`<strong>✅ Draft Complete (6/6)!</strong> Waiting for your opponent to finish drafting...<br />` +
++				`<div style="margin-top:4px;font-size:0.92em"><strong>Your Team:</strong> ${pickedList}</div></div>`;
++			user.sendTo(this.room, `|uhtmlchange|rrdraft|${doneHtml}`);
++			return;
++		}
++		const secsLeft = Math.max(0, Math.ceil((st.deadline - Date.now()) / 1000));
++		const rows = st.currentRoster.map((set, i) => {
++			const spId = toID(set.species);
++			const badge = specialIds.has(spId) ? ` <span style="background:#f59e0b;color:#111;padding:1px 4px;border-radius:3px;font-size:0.8em;font-weight:bold">★ SPECIAL</span>` : '';
++			const itemStr = set.item ? ` @ ${Utils.escapeHTML(set.item)}` : '';
++			const movesStr = (set.moves || []).map(m => Utils.escapeHTML(m)).join(' / ');
++			return (
++				`<tr style="border-top:1px solid rgba(128,128,128,0.25)">` +
++				`<td style="padding:4px 6px;white-space:nowrap"><button class="button" name="send" value="/rrdpick ${st.round} ${i}">Pick</button></td>` +
++				`<td style="padding:4px 6px"><strong>${Utils.escapeHTML(set.species)}</strong>${itemStr}${badge}<br />` +
++				`<small>${Utils.escapeHTML(set.ability || '')} &bull; ${Utils.escapeHTML(set.nature || '')}</small></td>` +
++				`<td style="padding:4px 6px;font-size:0.9em">${movesStr}</td>` +
++				`</tr>`
++			);
++		}).join('');
++		const html =
++			`<div class="infobox" style="border-left:4px solid #1976d2;padding:8px 10px">` +
++			`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">` +
++			`<strong>🎯 Roster Ranch Draft &mdash; Round ${st.round} / 6</strong>` +
++			`<span style="font-size:0.9em">⏱️ <strong>${secsLeft}s</strong> left (auto-picks randomly on timeout)</span></div>` +
++			`<div style="margin-bottom:6px;font-size:0.9em"><strong>Drafted (${st.picked.length}/6):</strong> ${pickedList}</div>` +
++			`<table style="width:100%;border-collapse:collapse;font-size:0.92em">${rows}</table>` +
++			`</div>`;
++		user.sendTo(this.room, `|uhtmlchange|rrdraft|${html}`);
++		user.sendTo(this.room, `|uhtml|rrdraft|${html}`);
++	}
++
++	finishRosterRanchDraft() {
++		if (!this.rrdPlayers || this.rrdFinished) return;
++		this.rrdFinished = true;
++		for (const st of this.rrdPlayers) {
++			if (st.timer) {
++				clearTimeout(st.timer);
++				st.timer = null;
++			}
++			const u = Users.get(st.userid);
++			if (u) u.sendTo(this.room, `|uhtmlchange|rrdraft|`);
++		}
++		const u1 = Users.get(this.rrdPlayers[0].userid);
++		const u2 = Users.get(this.rrdPlayers[1].userid);
++		if (!u1?.connected || !u2?.connected) {
++			this.room.add(`|html|<div class="broadcast-red">Draft ended, but one of the players disconnected before the battle could start.</div>`).update();
++			return;
++		}
++		const battleRoom = Rooms.createBattle({
++			format: '[Gen 9 Champions] Roster Ranch Draft Battle',
++			players: [
++				{ user: u1, team: Teams.pack(this.rrdPlayers[0].picked) },
++				{ user: u2, team: Teams.pack(this.rrdPlayers[1].picked) },
++			],
++			challengeType: this.challengeType,
++			rated: false,
++		});
++		if (!battleRoom) {
++			this.room.add(`|html|<div class="broadcast-red">Could not launch the Roster Ranch Draft battle room.</div>`).update();
++			return;
++		}
++		this.room.add(
++			`|html|<div class="broadcast-green"><strong>✅ Both players finished drafting!</strong><br />` +
++			`Entering VGC Team Preview (Bring 6, Pick 4, Closed Team Sheets): ` +
++			`<a href="/${battleRoom.roomid}"><strong>Go to Battle Room</strong></a></div>`
++		).update();
 +	}
 +
  	invitesFull() {
@@ -4114,10 +4391,10 @@ if ! git apply --3way "$PATCH_FILE.lf"; then
   echo "ERROR: could not apply the patch. Delete the pokemon-showdown folder (rm -rf pokemon-showdown) and run ./setup.sh again." >&2
   exit 1
 fi
-for rule in "Shared Ally Team" "Shared Bench" "Confusion Friendly Fire" "Infatuation Friendly Fire" "Ally Switch Trade" "Team Healing" "One Mega Per Team" "Partner Item Pass" "Mutual Sacrifice" "Ban Pick" "Kindred Spirits" "Natural Enemies" "Inverse Battle" "Champions Triples" "Reg M-DF" "VGChess" "RBY VGC" "GSC VGC" "ARChess Engine" "Overhead Pain" "Telepathy Insight" "Multi Bo3 Series" "VGC Blitz Timer" "No Chat"; do
+for rule in "Shared Ally Team" "Shared Bench" "Confusion Friendly Fire" "Infatuation Friendly Fire" "Ally Switch Trade" "Team Healing" "One Mega Per Team" "Partner Item Pass" "Mutual Sacrifice" "Ban Pick" "Kindred Spirits" "Natural Enemies" "Inverse Battle" "Champions Triples" "Reg M-DF" "VGChess" "Roster Ranch Draft" "RBY VGC" "GSC VGC" "ARChess Engine" "Overhead Pain" "Telepathy Insight" "Multi Bo3 Series" "VGC Blitz Timer" "No Chat"; do
   grep -q "name: '$rule'" data/rulesets.ts || { echo "ERROR: rule '$rule' missing after patching." >&2; exit 1; }
 done
-echo "OK: custom rules installed (Shared Ally Team, Shared Bench, Confusion Friendly Fire, Infatuation Friendly Fire, Ally Switch Trade, Team Healing, One Mega Per Team, Partner Item Pass, Mutual Sacrifice, Ban Pick, Kindred Spirits, Natural Enemies, Inverse Battle, Champions Triples, Reg M-DF, VGChess, RBY VGC, GSC VGC, ARChess Engine, Overhead Pain, Telepathy Insight, Multi Bo3 Series, VGC Blitz Timer, No Chat)."
+echo "OK: custom rules installed (Shared Ally Team, Shared Bench, Confusion Friendly Fire, Infatuation Friendly Fire, Ally Switch Trade, Team Healing, One Mega Per Team, Partner Item Pass, Mutual Sacrifice, Ban Pick, Kindred Spirits, Natural Enemies, Inverse Battle, Champions Triples, Reg M-DF, VGChess, Roster Ranch Draft, RBY VGC, GSC VGC, ARChess Engine, Overhead Pain, Telepathy Insight, Multi Bo3 Series, VGC Blitz Timer, No Chat)."
 
 echo "[4/5] Installing dependencies (this takes a few minutes)..."
 npm install
@@ -4256,6 +4533,109 @@ if (added > 0) {
   console.log('OK: Roster Ranch Rumble (rrr-sets.json) already has Reg M-D entries.');
 }
 RRR_MD_EOF
+
+
+# Guarantee 1-2 fixed Reg M-D Special Pokémon (exact Stat Alignment, Ability, and 4 Moves) per 10-Pokémon Roster Ranch Rumble team.
+node - <<'RRR_SPECIAL_EOF'
+const fs = require('fs');
+const teamsPath = 'data/random-battles/champions/teams.ts';
+if (!fs.existsSync(teamsPath)) process.exit(0);
+let src = fs.readFileSync(teamsPath, 'utf8');
+if (src.includes('__REG_MD_FIXED_SPECIALS__')) {
+  console.log('OK: Roster Ranch Rumble fixed Special Pokémon wrapper already installed.');
+  process.exit(0);
+}
+const clsMatch = src.match(/export\s+(?:default\s+)?class\s+(\w+)/);
+if (!clsMatch) {
+  console.log('WARN: could not locate RandomChampionsTeams class in teams.ts');
+  process.exit(0);
+}
+const clsName = clsMatch[1];
+const wrapper = `
+// __REG_MD_FIXED_SPECIALS__: Guarantee 1-2 fixed Reg M-D Special Pokemon per 10-Pokemon Roster Ranch lineup
+const REG_MD_FIXED_SPECIALS: {
+	id: string;
+	species: string;
+	nature: string;
+	ability: string;
+	moves: string[];
+	megaStone?: string;
+}[] = [
+	{ id: 'regirock', species: 'Regirock', nature: 'Adamant', ability: 'Clear Body', moves: ['Stone Edge', 'Body Press', 'Heavy Slam', 'Ice Punch'] },
+	{ id: 'regice', species: 'Regice', nature: 'Modest', ability: 'Clear Body', moves: ['Ice Beam', 'Thunderbolt', 'Flash Cannon', 'Focus Blast'] },
+	{ id: 'registeel', species: 'Registeel', nature: 'Adamant', ability: 'Clear Body', moves: ['Heavy Slam', 'Hammer Arm', 'Earthquake', 'Shadow Claw'] },
+	{ id: 'latias', species: 'Latias', nature: 'Timid', ability: 'Levitate', moves: ['Draco Meteor', 'Mist Ball', 'Aura Sphere', 'Alluring Voice'], megaStone: 'Latiasite' },
+	{ id: 'latios', species: 'Latios', nature: 'Timid', ability: 'Levitate', moves: ['Draco Meteor', 'Luster Purge', 'Aura Sphere', 'Ice Beam'], megaStone: 'Latiosite' },
+	{ id: 'heatran', species: 'Heatran', nature: 'Modest', ability: 'Flash Fire', moves: ['Magma Storm', 'Flash Cannon', 'Earth Power', 'Power Gem'], megaStone: 'Heatranite' },
+	{ id: 'regigigas', species: 'Regigigas', nature: 'Adamant', ability: 'Slow Start', moves: ['Crush Grip', 'Earthquake', 'Knock Off', 'Heavy Slam'] },
+	{ id: 'cobalion', species: 'Cobalion', nature: 'Jolly', ability: 'Justified', moves: ['Iron Head', 'Sacred Sword', 'Stone Edge', 'Poison Jab'] },
+	{ id: 'terrakion', species: 'Terrakion', nature: 'Jolly', ability: 'Justified', moves: ['Stone Edge', 'Sacred Sword', 'Earthquake', 'Iron Head'] },
+	{ id: 'virizion', species: 'Virizion', nature: 'Jolly', ability: 'Justified', moves: ['Leaf Blade', 'Sacred Sword', 'Stone Edge', 'Zen Headbutt'] },
+	{ id: 'regieleki', species: 'Regieleki', nature: 'Timid', ability: 'Transistor', moves: ['Thunder Cage', 'Thunderbolt', 'Volt Switch', 'Hyper Beam'] },
+	{ id: 'regidrago', species: 'Regidrago', nature: 'Timid', ability: "Dragon's Maw", moves: ['Dragon Energy', 'Draco Meteor', 'Dragon Pulse', 'Hyper Beam'] },
+	{ id: 'greninjabond', species: 'Greninja-Bond', nature: 'Timid', ability: 'Battle Bond', moves: ['Hydro Pump', 'Dark Pulse', 'Ice Beam', 'Grass Knot'], megaStone: 'Greninjite' },
+];
+const REG_MD_SPECIAL_IDS = new Set(REG_MD_FIXED_SPECIALS.map(s => s.id));
+const _origRandomRRRTeam = ${clsName}.prototype.randomRRRTeam;
+if (typeof _origRandomRRRTeam === 'function') {
+	${clsName}.prototype.randomRRRTeam = function (options?: any) {
+		const rawTeam: PokemonSet[] = _origRandomRRRTeam.call(this, options);
+		if (!Array.isArray(rawTeam) || rawTeam.length < 2) return rawTeam;
+		const targetSize = rawTeam.length;
+		const nonSpecials: PokemonSet[] = [];
+		const usedIds = new Set<string>();
+		for (const mon of rawTeam) {
+			const sid = this.dex.toID(mon.species);
+			if (REG_MD_SPECIAL_IDS.has(sid)) continue;
+			nonSpecials.push(mon);
+			usedIds.add(sid);
+		}
+		for (let tries = 0; tries < 5 && nonSpecials.length < targetSize; tries++) {
+			const extra: PokemonSet[] = _origRandomRRRTeam.call(this, options);
+			for (const mon of extra) {
+				const sid = this.dex.toID(mon.species);
+				if (REG_MD_SPECIAL_IDS.has(sid) || usedIds.has(sid)) continue;
+				nonSpecials.push(mon);
+				usedIds.add(sid);
+				if (nonSpecials.length >= targetSize) break;
+			}
+		}
+		const numSpecials = this.prng.random(2) + 1; // 1 or 2 guaranteed fixed Special Pokemon
+		const specialPool = REG_MD_FIXED_SPECIALS.slice();
+		this.prng.shuffle(specialPool);
+		const chosenSpecials = specialPool.slice(0, numSpecials);
+		const finalTeam = nonSpecials.slice(0, Math.max(0, targetSize - chosenSpecials.length));
+		const sample = rawTeam[0];
+		for (const sp of chosenSpecials) {
+			const statKeys: StatID[] = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+			this.prng.shuffle(statKeys);
+			const evs: StatsTable = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+			evs[statKeys[0]] = 252;
+			evs[statKeys[1]] = 252;
+			evs[statKeys[2]] = 4;
+			const hasItems = rawTeam.some(m => !!m.item);
+			const item = hasItems && sp.megaStone && this.dex.items.get(sp.megaStone).exists ? sp.megaStone : '';
+			finalTeam.push({
+				name: sp.species.replace('-Bond', ''),
+				species: sp.species,
+				gender: sp.species === 'Latias' ? 'F' : (sp.species === 'Latios' || sp.species === 'Greninja-Bond' ? 'M' : ''),
+				item,
+				ability: sp.ability,
+				moves: sp.moves.slice(),
+				nature: sp.nature,
+				evs,
+				ivs: sample?.ivs ? { ...sample.ivs } : { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+				level: sample?.level || 50,
+			});
+		}
+		this.prng.shuffle(finalTeam);
+		return finalTeam;
+	};
+}
+`;
+fs.writeFileSync(teamsPath, src + '\n' + wrapper);
+console.log('OK: installed 1-2 guaranteed fixed Reg M-D Special Pokémon wrapper in teams.ts.');
+RRR_SPECIAL_EOF
 
 echo "[5/5] Building..."
 node build
