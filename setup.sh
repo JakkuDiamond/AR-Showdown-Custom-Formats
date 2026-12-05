@@ -4129,6 +4129,134 @@ if ! grep -q '^exports.usesqlite = false;' config/config.js; then
   printf '\nexports.usesqlite = false;\nexports.usesqlitepm = false;\n' >> config/config.js
 fi
 
+
+# Inject Reg M-D Pokémon into Roster Ranch Rumble (data/random-battles/champions/rrr-sets.json) if not already added upstream.
+node - <<'RRR_MD_EOF'
+const fs = require('fs');
+const path = 'data/random-battles/champions/rrr-sets.json';
+if (!fs.existsSync(path)) process.exit(0);
+const data = JSON.parse(fs.readFileSync(path, 'utf8'));
+const regMdSets = {
+  heatran: {
+    flagshipMove: "Magma Storm",
+    otherMoves: ["Body Press", "Burning Jealousy", "Dark Pulse", "Dragon Pulse", "Earth Power", "Earthquake", "Fire Blast", "Flamethrower", "Flash Cannon", "Heat Wave", "Heavy Slam", "Iron Defense", "Iron Head", "Lava Plume", "Overheat", "Power Gem", "Protect", "Rock Slide", "Scorching Sands", "Self-Destruct", "Stealth Rock", "Steel Beam", "Substitute", "Sunny Day", "Taunt", "Will-O-Wisp"]
+  },
+  latias: {
+    flagshipMove: "Mist Ball",
+    otherMoves: ["Air Slash", "Alluring Voice", "Aura Sphere", "Breaking Swipe", "Calm Mind", "Draco Meteor", "Dragon Pulse", "Energy Ball", "Grass Knot", "Healing Wish", "Helping Hand", "Ice Beam", "Icy Wind", "Light Screen", "Mystical Fire", "Protect", "Psychic", "Psyshock", "Recover", "Reflect", "Shadow Ball", "Stored Power", "Substitute", "Surf", "Tailwind", "Thunder Wave", "Thunderbolt", "Trick"]
+  },
+  latios: {
+    flagshipMove: "Luster Purge",
+    otherMoves: ["Air Slash", "Aura Sphere", "Calm Mind", "Draco Meteor", "Dragon Dance", "Dragon Pulse", "Earthquake", "Energy Ball", "Flip Turn", "Grass Knot", "Ice Beam", "Icy Wind", "Light Screen", "Mystical Fire", "Protect", "Psychic", "Psyshock", "Recover", "Reflect", "Shadow Ball", "Simple Beam", "Substitute", "Surf", "Tailwind", "Thunder Wave", "Thunderbolt", "Trick"]
+  },
+  regirock: {
+    flagshipMove: "Stone Edge",
+    otherMoves: ["Body Press", "Body Slam", "Brick Break", "Bulldoze", "Curse", "Drain Punch", "Earthquake", "Explosion", "Fire Punch", "Hammer Arm", "Heavy Slam", "Ice Punch", "Iron Defense", "Iron Head", "Protect", "Rock Polish", "Rock Slide", "Rock Tomb", "Sandstorm", "Stealth Rock", "Stomping Tantrum", "Superpower", "Thunder Punch", "Thunder Wave"]
+  },
+  regice: {
+    flagshipMove: "Ice Beam",
+    otherMoves: ["Amnesia", "Avalanche", "Blizzard", "Body Press", "Charge Beam", "Curse", "Explosion", "Flash Cannon", "Focus Blast", "Frost Breath", "Hammer Arm", "Heavy Slam", "Icy Wind", "Iron Defense", "Protect", "Rock Polish", "Sleep Talk", "Snowscape", "Substitute", "Superpower", "Thunder", "Thunder Wave", "Thunderbolt"]
+  },
+  registeel: {
+    flagshipMove: "Flash Cannon",
+    otherMoves: ["Amnesia", "Body Press", "Body Slam", "Brick Break", "Bulldoze", "Curse", "Earthquake", "Explosion", "Focus Blast", "Hammer Arm", "Heavy Slam", "Ice Punch", "Iron Defense", "Iron Head", "Metal Sound", "Protect", "Rock Polish", "Rock Slide", "Sandstorm", "Stealth Rock", "Steel Beam", "Stomping Tantrum", "Substitute", "Superpower", "Thunder Punch", "Thunder Wave", "Thunderbolt"]
+  },
+  regigigas: {
+    flagshipMove: "Crush Grip",
+    otherMoves: ["Avalanche", "Body Press", "Body Slam", "Brick Break", "Bulldoze", "Darkest Lariat", "Double-Edge", "Drain Punch", "Earthquake", "Fire Punch", "Giga Impact", "Hammer Arm", "Heat Crash", "Heavy Slam", "High Horsepower", "Ice Punch", "Icy Wind", "Iron Head", "Knock Off", "Protect", "Rock Slide", "Stomping Tantrum", "Stone Edge", "Substitute", "Superpower", "Thunder Punch", "Thunder Wave", "Wide Guard", "Zen Headbutt"]
+  },
+  regieleki: {
+    flagshipMove: "Thunder Cage",
+    otherMoves: ["Acrobatics", "Agility", "Ancient Power", "Discharge", "Electric Terrain", "Electro Ball", "Electroweb", "Explosion", "Extreme Speed", "Hyper Beam", "Light Screen", "Magnet Rise", "Protect", "Rapid Spin", "Reflect", "Self-Destruct", "Substitute", "Thunder", "Thunder Wave", "Thunderbolt", "Volt Switch", "Wild Charge"]
+  },
+  regidrago: {
+    flagshipMove: "Dragon Energy",
+    otherMoves: ["Ancient Power", "Body Slam", "Breaking Swipe", "Crunch", "Draco Meteor", "Dragon Claw", "Dragon Dance", "Dragon Pulse", "Earth Power", "Explosion", "Fire Fang", "Focus Energy", "Giga Impact", "Hammer Arm", "Hyper Beam", "Outrage", "Protect", "Scale Shot", "Self-Destruct", "Substitute", "Thunder Fang"]
+  },
+  cobalion: {
+    flagshipMove: "Sacred Sword",
+    otherMoves: ["Body Press", "Brick Break", "Calm Mind", "Close Combat", "Coaching", "Double Kick", "Flash Cannon", "Focus Blast", "Helping Hand", "Iron Defense", "Iron Head", "Megahorn", "Protect", "Quick Guard", "Reflect", "Rock Polish", "Smart Strike", "Stealth Rock", "Steel Beam", "Stone Edge", "Substitute", "Swords Dance", "Taunt", "Thunder Wave", "Upper Hand", "Volt Switch", "X-Scissor", "Zen Headbutt"]
+  },
+  terrakion: {
+    flagshipMove: "Sacred Sword",
+    otherMoves: ["Brick Break", "Bulldoze", "Close Combat", "Coaching", "Double Kick", "Earthquake", "Head Smash", "Helping Hand", "High Horsepower", "Iron Head", "Megahorn", "Poison Jab", "Protect", "Quick Attack", "Quick Guard", "Rock Blast", "Rock Polish", "Rock Slide", "Rock Tomb", "Sandstorm", "Smart Strike", "Stealth Rock", "Stomping Tantrum", "Stone Edge", "Substitute", "Swords Dance", "Taunt", "Upper Hand", "X-Scissor", "Zen Headbutt"]
+  },
+  virizion: {
+    flagshipMove: "Sacred Sword",
+    otherMoves: ["Air Slash", "Brick Break", "Calm Mind", "Close Combat", "Coaching", "Energy Ball", "Focus Blast", "Giga Drain", "Grass Knot", "Helping Hand", "Leaf Blade", "Leaf Storm", "Light Screen", "Magical Leaf", "Megahorn", "Protect", "Quick Guard", "Reflect", "Smart Strike", "Solar Beam", "Solar Blade", "Stone Edge", "Substitute", "Sunny Day", "Swords Dance", "Synthesis", "Taunt", "Trailblaze", "Upper Hand", "X-Scissor", "Zen Headbutt"]
+  },
+  grumpig: {
+    flagshipMove: "Psychic",
+    otherMoves: ["Amnesia", "Body Press", "Calm Mind", "Chilling Water", "Confuse Ray", "Dazzling Gleam", "Drain Punch", "Earth Power", "Encore", "Energy Ball", "Expanding Force", "Fire Punch", "Focus Blast", "Grass Knot", "Helping Hand", "Ice Punch", "Icy Wind", "Light Screen", "Nasty Plot", "Power Gem", "Protect", "Psyshock", "Reflect", "Shadow Ball", "Skill Swap", "Stored Power", "Substitute", "Taunt", "Thunder Punch", "Thunder Wave", "Trick", "Trick Room"]
+  },
+  flygon: {
+    flagshipMove: "Earthquake",
+    otherMoves: ["Air Slash", "Boomburst", "Breaking Swipe", "Bug Buzz", "Crunch", "Draco Meteor", "Dragon Claw", "Dragon Dance", "Dragon Pulse", "Dragon Tail", "Dual Wingbeat", "Earth Power", "Feint", "Fire Blast", "Fire Punch", "First Impression", "Flamethrower", "Giga Drain", "Heat Wave", "Outrage", "Protect", "Rock Slide", "Roost", "Sandstorm", "Scale Shot", "Scorching Sands", "Stealth Rock", "Stone Edge", "Substitute", "Tailwind", "Throat Chop", "U-turn"]
+  },
+  zangoose: {
+    flagshipMove: "Facade",
+    otherMoves: ["Belly Drum", "Body Slam", "Brick Break", "Close Combat", "Crunch", "Double-Edge", "Fire Punch", "Fling", "Ice Punch", "Knock Off", "Low Kick", "Night Slash", "Poison Jab", "Protect", "Quick Attack", "Rock Slide", "Shadow Claw", "Substitute", "Swords Dance", "Taunt", "Throat Chop", "Thunder Punch", "X-Scissor"]
+  },
+  seviper: {
+    flagshipMove: "Poison Jab",
+    otherMoves: ["Acid Spray", "Aqua Tail", "Coil", "Crunch", "Dark Pulse", "Earthquake", "Flamethrower", "Giga Drain", "Glare", "Gunk Shot", "Haze", "Iron Tail", "Knock Off", "Night Slash", "Poison Fang", "Poison Tail", "Protect", "Psychic Fangs", "Sludge Bomb", "Sludge Wave", "Sucker Punch", "Switcheroo", "Taunt", "Throat Chop", "Toxic", "Trailblaze", "Venoshock", "X-Scissor"]
+  },
+  kecleon: {
+    flagshipMove: "Body Slam",
+    otherMoves: ["Aqua Tail", "Brick Break", "Drain Punch", "Fake Out", "Fire Blast", "Fire Punch", "Flamethrower", "Foul Play", "Ice Beam", "Ice Punch", "Knock Off", "Low Kick", "Nasty Plot", "Protect", "Recover", "Rock Slide", "Shadow Ball", "Shadow Claw", "Shadow Sneak", "Skill Swap", "Stealth Rock", "Substitute", "Sucker Punch", "Thunder", "Thunder Punch", "Thunder Wave", "Thunderbolt", "Trick", "Trick Room"]
+  },
+  porygonz: {
+    flagshipMove: "Tri Attack",
+    otherMoves: ["Agility", "Blizzard", "Charge Beam", "Dark Pulse", "Discharge", "Double-Edge", "Electroweb", "Foul Play", "Hyper Beam", "Ice Beam", "Icy Wind", "Nasty Plot", "Protect", "Psychic", "Psyshock", "Recover", "Self-Destruct", "Shadow Ball", "Solar Beam", "Substitute", "Thunder", "Thunder Wave", "Thunderbolt", "Trick", "Trick Room", "Uproar", "Volt Switch"]
+  },
+  cryogonal: {
+    flagshipMove: "Freeze-Dry",
+    otherMoves: ["Acrobatics", "Acid Armor", "Aurora Veil", "Avalanche", "Blizzard", "Chilling Water", "Confuse Ray", "Flash Cannon", "Frost Breath", "Haze", "Hyper Beam", "Ice Beam", "Ice Shard", "Icy Wind", "Iron Defense", "Knock Off", "Light Screen", "Night Slash", "Poison Jab", "Protect", "Rapid Spin", "Recover", "Reflect", "Self-Destruct", "Snowscape", "Solar Beam", "Substitute", "Triple Axel", "Water Pulse"]
+  },
+  greninjabond: {
+    flagshipMove: "Water Shuriken",
+    otherMoves: ["Acrobatics", "Blizzard", "Chilling Water", "Dark Pulse", "Extrasensory", "Gunk Shot", "Haze", "Hydro Pump", "Ice Beam", "Ice Punch", "Icy Wind", "Liquidation", "Low Kick", "Night Slash", "Protect", "Rock Slide", "Shadow Sneak", "Sludge Wave", "Spikes", "Substitute", "Surf", "Switcheroo", "Taunt", "Toxic Spikes", "U-turn", "Water Pulse"]
+  },
+  grafaiai: {
+    flagshipMove: "Poison Jab",
+    otherMoves: ["Acrobatics", "Acid Spray", "Baton Pass", "Doodle", "Double-Edge", "Encore", "Facade", "Fling", "Foul Play", "Gunk Shot", "Helping Hand", "Knock Off", "Low Kick", "Parting Shot", "Poison Fang", "Protect", "Sludge Bomb", "Sludge Wave", "Substitute", "Super Fang", "Swagger", "Swords Dance", "Taunt", "Throat Chop", "Toxic", "Toxic Spikes", "U-turn", "Venoshock"]
+  },
+  flamigo: {
+    flagshipMove: "Brave Bird",
+    otherMoves: ["Acrobatics", "Aerial Ace", "Agility", "Air Slash", "Brick Break", "Bulk Up", "Close Combat", "Detect", "Double-Edge", "Dual Wingbeat", "Endeavor", "Feint", "Hurricane", "Liquidation", "Low Kick", "Low Sweep", "Lunge", "Protect", "Quick Guard", "Roost", "Substitute", "Swords Dance", "Tailwind", "Taunt", "Throat Chop", "U-turn", "Upper Hand", "Wide Guard"]
+  },
+  dondozo: {
+    flagshipMove: "Wave Crash",
+    otherMoves: ["Avalanche", "Body Press", "Body Slam", "Bulldoze", "Chilling Water", "Crunch", "Curse", "Dive", "Double-Edge", "Earthquake", "Facade", "Heavy Slam", "Hydro Pump", "Ice Fang", "Liquidation", "Order Up", "Outrage", "Protect", "Rain Dance", "Rest", "Rock Slide", "Sleep Talk", "Substitute", "Surf", "Water Pulse", "Waterfall", "Zen Headbutt"]
+  },
+  tatsugiri: {
+    flagshipMove: "Draco Meteor",
+    otherMoves: ["Baton Pass", "Chilling Water", "Counter", "Dragon Pulse", "Endure", "Helping Hand", "Hydro Pump", "Icy Wind", "Mirror Coat", "Muddy Water", "Nasty Plot", "Protect", "Rapid Spin", "Soak", "Substitute", "Surf", "Taunt", "Water Pulse"]
+  },
+  tatsugiridroopy: {
+    flagshipMove: "Draco Meteor",
+    otherMoves: ["Baton Pass", "Chilling Water", "Counter", "Dragon Pulse", "Endure", "Helping Hand", "Hydro Pump", "Icy Wind", "Mirror Coat", "Muddy Water", "Nasty Plot", "Protect", "Rapid Spin", "Soak", "Substitute", "Surf", "Taunt", "Water Pulse"]
+  },
+  tatsugiristretchy: {
+    flagshipMove: "Draco Meteor",
+    otherMoves: ["Baton Pass", "Chilling Water", "Counter", "Dragon Pulse", "Endure", "Helping Hand", "Hydro Pump", "Icy Wind", "Mirror Coat", "Muddy Water", "Nasty Plot", "Protect", "Rapid Spin", "Soak", "Substitute", "Surf", "Taunt", "Water Pulse"]
+  }
+};
+let added = 0;
+for (const [id, entry] of Object.entries(regMdSets)) {
+  if (!data[id]) {
+    data[id] = entry;
+    added++;
+  }
+}
+if (added > 0) {
+  fs.writeFileSync(path, JSON.stringify(data, null, 4) + '\n');
+  console.log(`OK: injected ${added} Reg M-D entries into Roster Ranch Rumble (rrr-sets.json).`);
+} else {
+  console.log('OK: Roster Ranch Rumble (rrr-sets.json) already has Reg M-D entries.');
+}
+RRR_MD_EOF
+
 echo "[5/5] Building..."
 node build
 
